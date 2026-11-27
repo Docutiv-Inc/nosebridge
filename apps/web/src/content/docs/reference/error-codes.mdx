@@ -1,0 +1,86 @@
+---
+title: Error codes
+description: Every error code Nosebridge reports, on iOS and Android.
+sidebar:
+  order: 2
+---
+
+Codes are the same on both platforms. A platform in parentheses means the code only occurs there.
+Read [Handle errors](/guides/errors/) for how to catch them.
+
+## Core
+
+| Code | Meaning |
+| --- | --- |
+| `NOT_INITIALIZED` | Called before `Wearables.initialize()` finished. |
+| `ALREADY_INITIALIZED` | The toolkit was already initialized. |
+| `CONFIGURATION_ERROR` | The app's toolkit configuration is missing or wrong, for example the `MWDAT` Info.plist entry. Check the config plugin. |
+| `BLUETOOTH_PERMISSION_DENIED` (Android) | The Nearby devices permission was denied. |
+| `ALREADY_REGISTERED` | `startRegistration` while registered. |
+| `ALREADY_UNREGISTERED` | `startUnregistration` while not registered. |
+| `CONFIGURATION_INVALID` | The toolkit configuration (app ID, client token, URL scheme) is invalid or incomplete. |
+| `META_AI_NOT_INSTALLED` | The Meta AI app isn't installed. |
+| `NETWORK_UNAVAILABLE` | Registration needs the internet. |
+| `UNAUTHORIZED` | The app isn't authorized to register with Meta Wearables. |
+| `REGISTRATION_FAILED`, `UNREGISTRATION_FAILED` | Registration or unregistration failed. |
+| `INVALID_REQUEST`, `ALREADY_HANDLED`, `CANCELLATION_FAILED` | A registration request from Meta AI was malformed, already continued or cancelled, or its cancellation couldn't be returned to Meta AI. |
+| `HANDLE_URL_FAILED` (iOS) | `handleUrl` couldn't process the URL. |
+| `NO_DEVICE` | No glasses have been discovered or registered. |
+| `NO_DEVICE_WITH_CONNECTION` | Every known pair of glasses is off or disconnected. |
+| `CONNECTION_ERROR` | The glasses couldn't be reached. |
+| `REQUEST_IN_PROGRESS` | Another permission request is still open. |
+| `REQUEST_TIMEOUT` | The permission request took too long. |
+| `NOT_REGISTERED` | The app isn't registered with Meta AI. |
+| `NO_ELIGIBLE_DEVICE` | No connected, compatible glasses match the session's selector. |
+| `SESSION_ALREADY_STOPPED` | The session is `stopped`; create a new one. |
+| `SESSION_ALREADY_EXISTS` | An active session for these glasses already exists. |
+| `SESSION_IDLE` | A capability was attached before the session started. |
+| `CAPABILITY_ALREADY_ACTIVE` | The capability is already attached to this session. |
+| `CAPABILITY_NOT_FOUND` | The capability isn't attached. |
+| `CAPABILITY_DENIED` (Android) | The glasses denied the capability, usually a missing permission. |
+| `DEVICE_DISCONNECTED` | The glasses disconnected. |
+| `SESSION_ENDED_BY_DEVICE` (Android) | The glasses ended the session. |
+| `THERMAL_CRITICAL`, `THERMAL_EMERGENCY` | The glasses are too hot. |
+| `PEAK_POWER_SHUTDOWN`, `BATTERY_CRITICAL` | Not enough power. |
+| `DAT_APP_UPDATE_REQUIRED` | Meta AI must update the app's companion on the glasses: `openDATGlassesAppUpdate()`. |
+| `DWA_UNAVAILABLE` | The toolkit's app on the glasses didn't become reachable after the session started, usually because it failed to launch or isn't installed. |
+| `DWA_OUT_OF_STU_RANGE` | Your app and the glasses use versions outside the recommended compatibility range. |
+| `INSUFFICIENT_SDK_VERSION` | The glasses no longer support your app's toolkit version: release an update built with a current Nosebridge. |
+| `NO_ACTIVITY` (Android) | The call needs a foreground Activity. |
+| `INTERNAL_ERROR`, `UNKNOWN` | Anything else. The message has details. |
+
+## Camera
+
+| Code | Meaning |
+| --- | --- |
+| `DEVICE_NOT_FOUND`, `DEVICE_NOT_CONNECTED` | The glasses aren't available. |
+| `TIMEOUT` | The stream didn't start in time. |
+| `VIDEO_STREAMING_ERROR`, `AUDIO_STREAMING_ERROR`, `CRITICAL_STREAM_ERROR` | The stream failed. |
+| `PERMISSION_DENIED` | The camera (or microphone) permission isn't granted. |
+| `HINGES_CLOSED` | The glasses are folded. |
+| `THERMAL_HOT`, `BATTERY_LOW`, `PEAK_POWER_LIMIT` | The glasses are too warm or low on power. |
+| `PHOTO_CAPTURE_FAILED` | A photo failed. |
+| `CAPTURE_IN_PROGRESS` | Another capture is running. |
+| `NOT_STREAMING` | The stream isn't `streaming`. |
+| `NO_FRAME` | No frame (or key frame) has arrived yet. |
+| `RECORDING_IN_PROGRESS`, `NOT_RECORDING`, `RECORDING_FAILED` | Recording state problems. |
+| `NOT_READY`, `PHOTO_SETUP_FAILED`, `BUSY`, `SERVICE_UNAVAILABLE`, `DEVICE_HEALTH_CRITICAL` | `camera.photo` (experimental) isn't ready or available. |
+
+## Display
+
+| Code | Meaning |
+| --- | --- |
+| `INVALID_CONTENT` | Content the glasses can't show. The message names the element. |
+| `IMAGE_LOAD_FAILED` | An image couldn't be loaded. |
+| `DISPLAY_ERROR` (iOS), `RENDERING_FAILED` (Android) | The glasses rejected the content. |
+| `DISPLAY_NOT_STARTED` (Android) | The display isn't `started`. |
+| `INVALID_VIDEO_URL` | The video URL is invalid. It must be `https`. |
+| `VIDEO_ALREADY_PLAYING`, `VIDEO_PLAYBACK_FAILED`, `VIDEO_STREAM_REJECTED` (Android), `VIDEO_NOT_BOUND` (Android) | Playback problems. |
+| `VIDEO_INVALID_DIMENSIONS` (Android) | Over 400 px on a side or 70,000 px in total. |
+| `DEVICE_DISCONNECTED` | The glasses disconnected. |
+
+## Experimental
+
+Inputs, motion, speech and voice invocations list their codes on their own pages:
+[Inputs](/experimental/inputs/), [Motion](/experimental/motion/), [Speech](/experimental/speech/),
+[Voice invocations](/experimental/voice-invocations/).

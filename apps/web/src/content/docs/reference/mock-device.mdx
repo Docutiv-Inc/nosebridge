@@ -1,0 +1,50 @@
+---
+title: "@nosebridge/mock-device"
+description: API reference for simulated glasses, their controls and the development UI.
+sidebar:
+  order: 13
+---
+
+## `MockDeviceKit`
+
+| Member | Description |
+| --- | --- |
+| `isEnabled: boolean` | |
+| `enable({ initiallyRegistered?, initialPermissionsGranted?, isDevMode? })` | Replaces real devices with simulated ones. Both flags default to `true`; `isDevMode` is Android only. |
+| `disable(): Promise<void>` | Removes simulated devices. |
+| `pairGlasses(model?): MockGlasses` | Pairs a simulated pair (default `rayBanMeta`), powered off and folded. |
+| `unpair(glasses): Promise<void>` | |
+| `getPairedDeviceIds(): string[]` | |
+| `permissions.setStatus(permission, status)` | What `checkPermissionStatus` returns. |
+| `permissions.setRequestResult(permission, status)` | What `requestPermission` returns. |
+| `startTestServer({ port?, portFilePath? } \| port): Promise<number>` | HTTP server for UI tests. `portFilePath` is iOS only. |
+| `stopTestServer(): Promise<void>` | |
+
+## `MockGlasses`
+
+| Group | Members |
+| --- | --- |
+| Identity | `deviceId` |
+| Hardware | `powerOn()`, `powerOff()`, `don()`, `doff()`, `fold()`, `unfold()`, `setBatteryLevel(level \| null)`, `setChargingState(state)`, `setThermalLevel(level)`, `tap()`, `tapAndHold()` |
+| Camera | `setCameraFeedFile(uri)`, `setCameraFeedPhoneCamera('front' \| 'back')`, `setCapturedImage(uri)`, `setCapturedPhoto(uri)`, `simulatePhotoCaptureFailure()` |
+| Updates | `setFirmwareUpdateRequired(bool)`, `setDATAppUpdateRequired(bool)` |
+| Display | `sendDisplayClick(identifier): boolean` |
+| Inputs | `simulateNav(direction, source?)`, `simulateSelect(source?)`, `simulateBack(source?)`, `simulateCapture(pressType)`, `simulateButton()`, `simulateDrag(action, x, y, dx, dy)` |
+| Motion | `setMotionFeed(samples, loop)`, `setMotionFeedFile(uri)`, `isMotionStreaming` |
+| Speech | `setSpeechSource('injected' \| 'liveDeviceAsr')`, `simulateTranscription(text, isFinal, confidence)`, `simulateSpeechError(code, message)`, `simulateSpeechCompletion()`, `setSpeechLocale(locale)`, `isSpeechListening` |
+| Voice invocations | `simulateLaunchAppAction()`, `simulateIncompleteAction()`, `hasVoiceInvocationApps` |
+
+## Helpers and components
+
+| Export | Description |
+| --- | --- |
+| `setMockCameraFeed(glasses, feed)` | `feed`: `{ uri }` (local HEVC video) or `{ phoneCamera: 'front' \| 'back' }`. |
+| `mockMotion.still(seconds?, rate?)`, `.nod(...)`, `.lookAround(...)` | Ready-made motion samples. |
+| `<MockDevicePanel glasses cameraFeeds? showDisplayPreview? />` | A control panel for the simulated hardware. |
+| `<MockDisplayPreview glasses />` | What simulated Meta Ray-Ban Display glasses show, tappable. |
+
+| Type | Values |
+| --- | --- |
+| `GlassesModel` | `rayBanMeta`, `rayBanMetaOptics`, `oakleyMetaHSTN`, `oakleyMetaVanguard`, `metaGlasses`, `metaRayBanDisplay` |
+| `MockInputSource` | `captouch`, `neuralBand`, `captureButton`, `actionButton`, `neuralBandDrag`, `unknown` |
+| `MockMotionSample` | `{ timestamp, accelerometer?, gyroscope?, magnetometer?, orientation?, source? }` |

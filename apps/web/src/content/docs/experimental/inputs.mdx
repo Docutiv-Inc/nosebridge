@@ -1,0 +1,97 @@
+---
+title: Inputs
+description: Receive touchpad swipes, the capture and action buttons, and Neural Band gestures.
+sidebar:
+  order: 1
+---
+
+<Render file="experimental" />
+
+`@nosebridge/inputs` delivers what the wearer does with the glasses' controls and the Meta Neural
+Band to your app.
+
+```sh
+npx expo install @nosebridge/inputs
+```
+
+## Receive events
+
+`useInputs` attaches inputs to a started session and calls your handler for each event:
+
+```tsx
+import { type InputEvent, useInputs } from '@nosebridge/inputs';
+
+function useGlassesControls(session: DeviceSession | null) {
+  const { state, error } = useInputs(session, (event: InputEvent) => {
+    switch (event.type) {
+      case 'nav':
+        console.log('swipe', event.direction);    // up, down, left, right
+        break;
+      case 'select':
+        console.log('select');
+        break;
+      case 'back':
+        console.log('back');
+        break;
+      case 'capture':
+        console.log('capture button', event.pressType); // shortPress, hold, doublePress
+        break;
+      case 'button':
+        console.log('action button');
+        break;
+      case 'drag':
+        console.log('pinch-and-drag', event.action, event.dx, event.dy);
+        break;
+    }
+  });
+  return { state, error };
+}
+```
+
+Every event has a `source` (`captouch`, `neuralBand`, `captureButton`, `actionButton`,
+`neuralBandDrag`, `unknown`) and a `timestamp` in milliseconds on the device's clock.
+
+Events arrive while the state is `active`. The state goes `inactive`, `activating`, `active`,
+`deactivating`, and back to `inactive` when inputs stop, including after an error or a disconnect.
+
+## Options
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `sources` | Only these sources, for example `['captouch', 'captureButton']` | All |
+| `consumeBack` | Deliver Back to the app instead of letting the glasses go back | `true` |
+| `enabled` | Attach only while `true` | `true` |
+
+Changing `sources` or `consumeBack` reattaches inputs.
+
+## Without hooks
+
+```ts
+import { addInputs } from '@nosebridge/inputs';
+
+const inputs = addInputs(session, { sources: ['captouch'] });
+inputs.addListener('onInput', (event) => console.log(event));
+inputs.addListener('onError', ({ code }) => console.warn(code));
+// later
+inputs.remove();   // detach, so addInputs works again
+inputs.release();
+```
+
+`useInputEvents(inputs, listener)` subscribes to an `Inputs` you attached yourself.
+
+## Simulate
+
+```ts
+glasses.simulateNav('left');                    // source defaults to 'captouch'
+glasses.simulateNav('up', 'neuralBand');
+glasses.simulateSelect();
+glasses.simulateBack();
+glasses.simulateCapture('shortPress');
+glasses.simulateButton();
+glasses.simulateDrag('down', 0, 0, 0, 0);
+glasses.simulateDrag('move', 10, 0, 10, 0);
+glasses.simulateDrag('up', 10, 0, 0, 0);
+```
+
+Error codes: `PERMISSION_DENIED`, `CONNECTION_CLOSED`, `ACTIVATION_TIMEOUT`, `ACTIVATION_FAILED`,
+`CAPABILITY_UNAVAILABLE` (iOS), `DEVICE_DISCONNECTED`, `COMMUNICATION_ERROR`.

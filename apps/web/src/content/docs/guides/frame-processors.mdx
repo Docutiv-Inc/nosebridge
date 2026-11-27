@@ -1,0 +1,163 @@
+---
+title: Frame processors
+description: Read camera frames in a worklet, or hand every frame to your own native module.
+sidebar:
+  order: 5
+---
+
+Frames stay native for speed. Nosebridge gives you two ways to use them:
+
+- **Frame processors**: a JavaScript worklet that receives a small, scaled copy of the pixels at
+  the rate you choose. Good for brightness, simple detection, or sampling frames for an API.
+- **Native frame consumers**: Swift or Kotlin code that gets every full frame. Good for ML models,
+  WebRTC or custom encoders.
+
+## Frame processors
+
+Frame processors need [`react-native-worklets`](https://docs.swmansion.com/react-native-worklets/):
+
+```sh
+npx expo install react-native-worklets
+```
+
+`useFrameProcessor` runs a worklet on the stream while it exists. The worklet runs synchronously on
+a background thread; frames that arrive while it's busy are skipped. Send results back to React with
+`scheduleOnRN`:
+
+```tsx
+import { useFrameProcessor } from '@nosebridge/camera';
+import { useState } from 'react';
+import { scheduleOnRN } from 'react-native-worklets';
+
+function useBrightness(stream: CameraStream | null) {
+  const [brightness, setBrightness] = useState(0);
+  useFrameProcessor(
+    stream,
+    (frame) => {
+      'worklet';
+      if (!frame.pixels) return;
+      let sum = 0;
+      for (let i = 0; i < frame.pixels.length; i++) sum += frame.pixels[i];
+      scheduleOnRN(setBrightness, sum / frame.pixels.length / 255);
+    },
+    [],
+    { pixels: 'gray', width: 64, fps: 5 },
+  );
+  return brightness;
+}
+```
+
+Like `useMemo`, the processor is recreated when the dependency list changes. Outside React, call
+`setFrameProcessor(stream, processor, options)` and `stream.removeFrameProcessor()`.
+
+### Options
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `fps` | Most frames a second the processor receives | `5` |
+| `pixels` | `none` (size and time only), `gray` (1 byte per pixel), `rgba` (4 bytes) | `none` |
+| `width` | Width of the scaled pixels; the height keeps the aspect ratio | `160` |
+
+Only `raw` streams have pixels.
+
+### The frame
+
+| Field | Meaning |
+| --- | --- |
+| `timestamp` | Presentation time in milliseconds, on the stream's clock |
+| `sourceWidth`, `sourceHeight` | Size of the streamed frame |
+| `width`, `height`, `bytesPerRow` | Size of `pixels`, or 0 without pixels |
+| `pixelFormat` | `gray`, `rgba` or `null` |
+| `pixels` | A `Uint8Array` copy of the scaled pixels, row by row, or `null` |
+
+## Native frame consumers
+
+To process full frames, write an Expo module that takes the camera stream as an argument and
+registers itself as a consumer. The consumer gets every video frame, and audio frames when the
+stream has [audio](/guides/camera/#audio), on a background thread. Keep the work short.
+
+<Tabs syncKey="platform">
+  <TabItem label="iOS">
+    ```swift
+    import ExpoModulesCore
+    import MWDATCamera
+    import NosebridgeCamera
+
+    final class Detector: NBFrameConsumer {
+      func stream(_ stream: NBCameraStream, didReceive frame: VideoFrame) {
+        // Run your model on the frame.
+      }
+    }
+
+    public class DetectorModule: Module {
+      private let detector = Detector()
+
+      public func definition() -> ModuleDefinition {
+        Name("Detector")
+        Function("attach") { (stream: NBCameraStream) in
+          stream.addFrameConsumer(self.detector)
+        }
+        Function("detach") { (stream: NBCameraStream) in
+          stream.removeFrameConsumer(self.detector)
+        }
+      }
+    }
+    ```
+
+    The stream holds consumers weakly, so keep a reference to yours. A new consumer receives the
+    last frame right away.
+  </TabItem>
+  <TabItem label="Android">
+    ```kotlin
+    import dev.nosebridge.camera.NBCameraStream
+    import dev.nosebridge.camera.NBFrameConsumer
+    import expo.modules.kotlin.modules.Module
+    import expo.modules.kotlin.modules.ModuleDefinition
+
+    class DetectorModule : Module() {
+      private val detector = NBFrameConsumer { frame ->
+        // Run your model on the frame. Its buffer is only valid during this call.
+      }
+
+      override fun definition() = ModuleDefinition {
+        Name("Detector")
+        Function("attach") { stream: NBCameraStream -> stream.addFrameConsumer(detector) }
+        Function("detach") { stream: NBCameraStream -> stream.removeFrameConsumer(detector) }
+      }
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+From JavaScript, pass the stream: `Detector.attach(stream)`.
+
+### Build setup
+
+On iOS, Meta's modules are built inside `NosebridgeCore`, and pods that import Nosebridge need a
+few build settings to find them. Reuse core's helper, as `NosebridgeCamera` does:
+
+```ruby title="ios/Detector.podspec"
+core_dir = File.dirname(
+  `node --print "require.resolve('@nosebridge/core/package.json', { paths: ['#{__dir__}'] })"`.strip
+)
+require File.join(core_dir, 'ios', 'nosebridge_dat.rb')
+
+Pod::Spec.new do |s|
+  # name, version, platforms (iOS 17.2+), source_files, ...
+  s.dependency 'ExpoModulesCore'
+  s.dependency 'NosebridgeCamera'
+  NosebridgeDAT.depend_on_core(s)
+  s.pod_target_xcconfig = NosebridgeDAT::DEPENDENT_XCCONFIG.merge(
+    'DEFINES_MODULE' => 'YES',
+    'SWIFT_ENABLE_EXPLICIT_MODULES' => 'NO'
+  )
+end
+```
+
+On Android, depend on the camera module's Gradle project:
+
+```groovy title="android/build.gradle"
+dependencies {
+  implementation project(':nosebridge-camera')
+}
+```

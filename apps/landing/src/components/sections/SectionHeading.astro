@@ -1,0 +1,15 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  align?: 'center' | 'left';
+}
+const { eyebrow, title, subtitle, align = 'center' } = Astro.props;
+---
+
+<div class:list={['flex max-w-2xl flex-col gap-3', align === 'center' ? 'mx-auto items-center text-center' : 'items-start']} data-reveal>
+  <span class="font-mono text-xs tracking-wider text-muted-foreground uppercase">{eyebrow}</span>
+  <h2 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+  {subtitle && <p class="text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">{subtitle}</p>}
+</div>

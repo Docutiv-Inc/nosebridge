@@ -1,0 +1,45 @@
+---
+title: Experimental packages
+description: API reference for @nosebridge/inputs, @nosebridge/motion and @nosebridge/speech.
+sidebar:
+  order: 14
+---
+
+<Render file="experimental" />
+
+Each package attaches one capability to a started session. `add*` throws `SESSION_IDLE` before the
+session started and `CAPABILITY_ALREADY_ACTIVE` when it's already attached. `remove()` detaches it.
+
+## `@nosebridge/inputs`
+
+| Export | Description |
+| --- | --- |
+| `addInputs(session, { sources?, consumeBack? }): Inputs` | Starts receiving inputs. |
+| `useInputs(session, onInput?, { sources?, consumeBack?, enabled? })` | `{ inputs, state, error }` |
+| `useInputEvents(inputs, listener)` | Subscribes to an `Inputs`. |
+| `Inputs` | `state` (`inactive`, `activating`, `active`, `deactivating`), `configuration`, `remove()`. Events: `onStateChange`, `onInput`, `onError`. |
+| `InputEvent` | `nav` (`direction`), `select`, `back`, `button` (`button: 'action'`), `capture` (`pressType`), `drag` (`action`, `x`, `y`, `dx`, `dy`); each with `source` and `timestamp`. |
+
+## `@nosebridge/motion`
+
+| Export | Description |
+| --- | --- |
+| `addMotion(session, { samplingRate? }): Motion` | Attaches the sensors, stopped. |
+| `useMotion(session, { samplingRate?, enabled?, autoStart? })` | `{ motion, state, error }` |
+| `useMotionSamples(motion, listener)` | Calls `listener` for each sample without re-rendering. |
+| `useMotionSample(motion)` | The latest `MotionSample`. Re-renders on every sample. |
+| `toEulerAngles(quaternion)` | `{ yaw, pitch, roll }` in degrees. |
+| `Motion` | `state` (`stopped`, `starting`, `started`, `stopping`, `paused`), `configuration`, `start()`, `stop()`, `remove()`. Events: `onStateChange`, `onSample`, `onError`. |
+| `MotionSample` | `{ timestamp, accelerometer, gyroscope, magnetometer, orientation, source }` |
+| `MotionSamplingRate` | `5`, `10`, `15`, `24`, `30`, `60` |
+
+## `@nosebridge/speech`
+
+| Export | Description |
+| --- | --- |
+| `addSpeech(session): Speech` | Attaches recognition, stopped. |
+| `useSpeech(session, { enabled? })` | `{ speech, state, locale, error }` |
+| `useTranscriptionListener(speech, listener)` | Calls `listener` for each result. |
+| `useTranscript(speech)` | `{ final: TranscriptionResult[], partial: TranscriptionResult \| null }` |
+| `Speech` | `state` (`starting`, `started`, `stopping`, `stopped`), `locale`, `start()`, `stop()`, `remove()`. Events: `onStateChange`, `onTranscription`, `onLocaleChange`, `onError`. |
+| `TranscriptionResult` | `{ text, isFinal, confidence }` |

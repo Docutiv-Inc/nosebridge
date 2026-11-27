@@ -1,0 +1,163 @@
+---
+title: Display
+description: Show layouts, images and video on Meta Ray-Ban Display glasses, written in JSX.
+sidebar:
+  order: 6
+---
+
+`@nosebridge/display` draws on the 600×600 display of Meta Ray-Ban Display glasses. You describe
+the screen in JSX with a few layout components. The state lives in your phone component; when it
+changes, Nosebridge sends the new screen to the glasses, and taps on the glasses call your handlers.
+
+```tsx
+import { useDeviceSession } from '@nosebridge/core';
+import { Button, FlexBox, Text, WearablesDisplay } from '@nosebridge/display';
+import { useState } from 'react';
+
+export function Counter() {
+  const [count, setCount] = useState(0);
+  const { session } = useDeviceSession({ selector: { type: 'auto', requireDisplay: true } });
+
+  return (
+    <WearablesDisplay session={session}>
+      <FlexBox gap={12} padding={16}>
+        <Text variant="heading">{count} taps</Text>
+        <Button label="Tap" icon="plus" onPress={() => setCount((c) => c + 1)} />
+      </FlexBox>
+    </WearablesDisplay>
+  );
+}
+```
+
+`<WearablesDisplay>` renders nothing on the phone. It attaches the display once the session is
+`started`, sends its children when the display is ready, and sends them again whenever they change.
+Only changes go over the air: identical content isn't sent twice.
+
+Use `{ type: 'auto', requireDisplay: true }` so the session only picks glasses with a display. A
+shared session works too, as long as its glasses have one (`device.supportsDisplay`).
+
+## Components
+
+Every screen starts with a `FlexBox`. These are the only components the glasses can show.
+
+| Component | Props |
+| --- | --- |
+| `FlexBox` | `direction` (`column`, `row`, `columnReverse`, `rowReverse`), `gap`, `alignment`, `crossAlignment` (`start`, `center`, `end`, `stretch`), `wrap`, `padding` and `paddingTop`/`Bottom`/`Start`/`End`/`Horizontal`/`Vertical`, `background` (`none`, `card`), `onPress`, `id` |
+| `Text` | `variant` (`heading`, `body`, `meta`), `color` (`primary`, `secondary`). Children: strings and numbers only. |
+| `Image` | `source`, `size` (`icon`, `fill`), `cornerRadius` (`none`, `small`, `medium`) |
+| `Icon` | `name` (one of the [display icons](/reference/display-icons/)), `variant` (`filled`, `outline`) |
+| `Button` | `label`, `variant` (`primary`, `secondary`, `outline`), `icon`, `onPress`, `autoFocus`, `id` |
+| `ButtonGroup` | `alignment` (`start`, `center`, `end`). Children: `Button`s only. |
+
+Every component also takes `flexGrow`, `flexShrink` and `alignSelf`. Sizes and gaps are in dp.
+
+### Your own components
+
+Function components that return display components work, so you can split a screen up:
+
+```tsx
+function Step({ number, text }: { number: number; text: string }) {
+  return (
+    <FlexBox direction="row" gap={8} crossAlignment="center">
+      <Text variant="meta">{number}</Text>
+      <Text>{text}</Text>
+    </FlexBox>
+  );
+}
+```
+
+They can't use hooks. The glasses get a snapshot of the content, not a React tree, so keep state
+and effects in the phone component that renders `<WearablesDisplay>`. Anything else, such as a
+React Native `<View>`, fails with `INVALID_CONTENT`.
+
+## Taps
+
+`onPress` on a `Button` or a `FlexBox` runs on the phone when the wearer selects it. Handlers are
+matched to the screen they were sent with, so a tap on a screen that has already been replaced never
+reaches the new screen's handlers.
+
+Tap targets are identified by their position in the tree. If the same button moves (a list that
+grows above it), give it an `id` so it stays the same target. Ids must be unique on a screen.
+
+## Images
+
+```tsx
+<Image source={{ uri: 'https://example.com/cover.jpg' }} cornerRadius="medium" />
+<Image source={require('./assets/logo.png')} size="icon" />
+<Image source={{ uri: photo.uri }} />  {/* file:// or data: */}
+```
+
+`https` URLs are fetched by the glasses. Anything else, including bundled assets and local files,
+is loaded on the phone and sent with the content, downscaled to the display, so keep those small.
+
+## Video
+
+`display.playVideo(uri)` plays an MP4 full screen. Get the display from `onDisplay`:
+
+```tsx
+const [display, setDisplay] = useState<Display | null>(null);
+
+useEffect(() => {
+  if (!display) return;
+  const sub = display.addListener('onVideoEvent', (event) => {
+    if (event.type === 'error') console.warn(event.code, event.message);
+  });
+  return () => sub.remove();
+}, [display]);
+
+return (
+  <WearablesDisplay session={session} onDisplay={setDisplay}>
+    <FlexBox padding={16}>
+      <Button label="Play" onPress={() => display?.playVideo('https://example.com/clip.mp4')} />
+    </FlexBox>
+  </WearablesDisplay>
+);
+```
+
+- The URL must be `https`. The video can be at most 400 px on a side and 70,000 px in total
+  (for example 350×200).
+- `onVideoEvent` reports `started`, `paused` (Android), `ended`, `stopped` and `error`.
+- While the video plays, it owns the display: content updates wait and are sent when it ends or
+  `display.stopVideo()` stops it.
+
+## Hooks and the display object
+
+`<WearablesDisplay>` combines two hooks you can use directly:
+
+- `useDisplay(session, { enabled })` attaches a display and returns `{ display, state, error }`.
+- `useDisplayContent(display, content)` keeps `content` on it and returns `{ error }`.
+
+Without React, `addDisplay(session)` attaches one to a started session. Wait for its state to be
+`started`, then:
+
+```ts
+const display = addDisplay(session);
+display.addListener('onStateChange', async ({ state }) => {
+  if (state === 'started') await display.render(<FlexBox><Text>Hello</Text></FlexBox>);
+});
+
+await display.clear();                      // empty the screen
+await display.render(content, { force: true }); // send even if unchanged
+display.stop();                             // detach, so addDisplay works again
+display.release();
+```
+
+The display state is `starting`, `started`, `stopping`, `stopped`, or `closed` (Android, after it
+was removed from its session).
+
+## Errors
+
+| Code | Cause |
+| --- | --- |
+| `INVALID_CONTENT` | Content that can't be shown: an unknown component, a duplicate `id`, an unknown icon, text that isn't a string or number |
+| `IMAGE_LOAD_FAILED` | An image couldn't be loaded |
+| `DISPLAY_ERROR` (iOS), `RENDERING_FAILED` (Android) | The glasses rejected the content |
+| `INVALID_VIDEO_URL`, `VIDEO_INVALID_DIMENSIONS`, `VIDEO_ALREADY_PLAYING`, `VIDEO_PLAYBACK_FAILED` | `playVideo` problems |
+
+Content the glasses rejected isn't sent again on every render; it's retried when it changes or the
+display restarts. See all codes in [Error codes](/reference/error-codes/).
+
+<Aside type="tip" title="Develop without the glasses">
+  Simulated Meta Ray-Ban Display glasses show their screen in your app with
+  `<MockDisplayPreview>`, and you can tap it. See [Simulated glasses](/guides/simulated-glasses/).
+</Aside>

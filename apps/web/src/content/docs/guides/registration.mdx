@@ -1,0 +1,80 @@
+---
+title: Connect to Meta AI
+description: Register your app with Meta AI, answer registrations started from Meta AI, and disconnect.
+sidebar:
+  label: Registration
+  order: 1
+---
+
+Before your app can use any glasses, the user connects it to the Meta AI app. That's
+**registration**. It happens once per install and lasts until the user disconnects the app.
+
+## Registration states
+
+`useRegistrationState()` (or `Wearables.getRegistrationState()` and
+`addRegistrationStateListener`) reports one of:
+
+| State | Meaning |
+| --- | --- |
+| `unavailable` | Not registered, and no glasses are available to register with. The hooks also report it before `initialize()` finished. |
+| `available` | Not registered, and glasses are available: ready to register. |
+| `registering` | Meta AI is open, waiting for the user. |
+| `registered` | Connected. Sessions and permissions work. |
+| `unregistering` | Disconnecting. Android only. |
+
+## Start from your app
+
+`Wearables.startRegistration()` opens Meta AI on a screen that asks the user to connect your app.
+When they answer, Meta AI opens your app again through its URL scheme and the state changes.
+
+```tsx
+import { useRegistrationState, Wearables } from '@nosebridge/core';
+
+function ConnectButton() {
+  const registration = useRegistrationState();
+  return (
+    <Button
+      title={registration === 'registered' ? 'Connected' : 'Connect glasses'}
+      disabled={registration !== 'available'}
+      onPress={() => Wearables.startRegistration().catch(showError)}
+    />
+  );
+}
+```
+
+`startRegistration` rejects when it can't open Meta AI, for example with `META_AI_NOT_INSTALLED`
+or `ALREADY_REGISTERED`. On Android, failures that happen in Meta AI arrive afterwards through
+`Wearables.addRegistrationErrorListener`.
+
+## Answer a registration from Meta AI
+
+Users can also start from the Meta AI app. Meta AI then opens your app with a request that you
+confirm or decline, exactly once. Listen near the root of your app, so the request arrives even
+when it launched the app:
+
+```tsx
+useEffect(() => {
+  const subscription = Wearables.addRegistrationRequestListener((request) => {
+    Alert.alert('Connect your glasses?', 'Meta AI wants to connect this app to your glasses.', [
+      { text: 'Not now', style: 'cancel', onPress: () => request.cancel() },
+      { text: 'Connect', onPress: () => request.continue() },
+    ]);
+  });
+  return () => subscription.remove();
+}, []);
+```
+
+`request.cancel()` sends the user back to Meta AI. On iOS, pass `{ returnToMetaAI: false }` to stay
+in your app; Android always stays.
+
+## Disconnect
+
+`Wearables.startUnregistration()` opens Meta AI to disconnect your app. Every active session stops.
+Users can also disconnect from Meta AI's settings at any time, so treat `registered` as something
+that can change while your app runs.
+
+## URLs that open your app
+
+Meta AI returns to your app with URLs that carry `metaWearablesAction`. Nosebridge hands them to
+the toolkit automatically. If your app intercepts incoming URLs itself before they reach Expo, pass
+those to `Wearables.handleUrl(url)`; it resolves `true` when the toolkit handled the URL.

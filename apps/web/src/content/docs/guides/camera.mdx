@@ -1,0 +1,160 @@
+---
+title: Camera
+description: Stream the glasses camera, preview it, take photos and snapshots, and record.
+sidebar:
+  order: 4
+---
+
+`@nosebridge/camera` attaches the glasses camera to a started session. It needs the `camera`
+[permission](/guides/permissions/) and the `@nosebridge/camera` config plugin.
+
+## Stream and preview
+
+`useCamera` attaches a camera once the session is `started`, starts the stream, and detaches it on
+unmount. `WearablesCameraView` renders the stream natively; frames never reach JavaScript.
+
+```tsx
+import { useCamera, WearablesCameraView } from '@nosebridge/camera';
+
+function CameraScreen({ session }: { session: DeviceSession | null }) {
+  const { stream, streamState, error } = useCamera(session, {
+    resolution: 'high',
+    frameRate: 30,
+  });
+  return <WearablesCameraView stream={stream} resizeMode="cover" style={{ flex: 1 }} />;
+}
+```
+
+The view keeps showing the last frame while the stream is paused. `resizeMode` is `contain`
+(default), `cover` or `stretch`.
+
+### Stream settings
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `resolution` | `low` 360×640, `medium` 504×896, `high` 720×1280 | `medium` |
+| `frameRate` | `2`, `7`, `15`, `24`, `30` | `24` |
+| `codec` | `raw` (decoded frames) or `hevc` (H.265, cheaper over the air) | `raw` |
+| `audio` | `true`, or `{ sampleRate, channels }` (experimental) | none |
+
+The toolkit may lower the frame rate when bandwidth is limited, never below 15. Changing a setting
+reattaches the camera. The preview, snapshots and frame processors need `raw` frames; `hevc`
+suits recording.
+
+### Stream states
+
+`streamState` (or `useStreamState(stream)`) is one of `stopped`, `waitingForDevice` (iOS),
+`starting`, `started`, `streaming`, `paused`, `stopping` and `closed` (Android). Frames flow in
+`streaming`. A stopped stream can't restart: attach a new camera.
+
+### Save the battery
+
+Streaming is the most expensive thing the glasses do. Stream only while someone looks at it:
+
+```tsx
+const focused = useIsFocused();
+const appActive = useAppState() === 'active';
+const { stream } = useCamera(session, { enabled: focused && appActive && permission === 'granted' });
+```
+
+`enabled: false` detaches the camera; turning it back on attaches a new one.
+
+## Photos
+
+`stream.capturePhoto()` takes a photo while streaming and writes it to the app's cache directory:
+
+```ts
+const photo = await stream.capturePhoto({ format: 'jpeg' }); // format is iOS only
+console.log(photo.uri, photo.width, photo.height);
+```
+
+Move the file somewhere permanent (for example with `expo-file-system` or `expo-media-library`)
+if you want to keep it. While a capture runs, another rejects with `CAPTURE_IN_PROGRESS`.
+
+## Snapshots
+
+`stream.takeSnapshot()` saves the latest streamed frame as a JPEG, instantly and without asking
+the glasses. It needs a `raw` stream and rejects with `NO_FRAME` before the first frame.
+
+## Recording
+
+Recordings are written natively to an MP4 in the cache directory. `hevc` streams are saved as they
+arrive, with no re-encoding; `raw` streams are encoded to H.264. Audio, if the stream has it, is AAC.
+
+```ts
+stream.startRecording();             // the state must be 'streaming'
+// ...
+const recording = await stream.stopRecording();
+console.log(recording.uri, recording.duration, recording.hasAudio);
+```
+
+- Recording starts at the next key frame.
+- A pause leaves a gap; the recording continues when the stream resumes.
+- `startRecording` throws `NOT_STREAMING` or `RECORDING_IN_PROGRESS`; `stopRecording` rejects with
+  `NOT_RECORDING`, or `NO_FRAME` when no key frame arrived.
+- Releasing the stream discards an unfinished recording, so keep the camera attached while
+  recording: `enabled: recording || focused`.
+
+## Full-quality photos
+
+<Render file="experimental" />
+
+`camera.photo` takes stills at up to the sensor's full 4032×3024 and sends them as files, without
+streaming video. Start it, wait for `started`, then capture:
+
+```tsx
+import { usePhotoState } from '@nosebridge/camera';
+
+const { camera } = useCamera(session, { autoStart: false });
+const photoState = usePhotoState(camera?.photo);
+
+useEffect(() => {
+  camera?.photo.start();
+  return () => camera?.photo.stop();
+}, [camera]);
+
+async function takePhoto() {
+  const photo = await camera!.photo.capture({ resolution: 'full', quality: 'high' });
+  console.log(photo.uri, photo.timestamp);
+}
+```
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `resolution` | `small` 480p, `medium` 720p, `large` 1080p, `full` 4032×3024 | `medium` |
+| `quality` | `low`, `medium`, `high` | `medium` |
+
+Large photos take a while to arrive: `camera.photo.addListener('onTransferProgress', …)` reports
+`bytesReceived`, `totalBytes` and `fraction`. `capture` rejects with `NOT_READY` unless the state is
+`started`.
+
+## Audio
+
+<Render file="experimental" />
+
+Set `audio` to stream the glasses' microphones with the video. It needs the `microphone`
+permission. Recordings include it, and [native frame consumers](/guides/frame-processors/#native-frame-consumers)
+receive it.
+
+```ts
+useCamera(session, { audio: true });                              // 16 kHz mono
+useCamera(session, { audio: { sampleRate: 48000, channels: 2 } });
+```
+
+## Without hooks
+
+```ts
+import { addCamera } from '@nosebridge/camera';
+
+const camera = addCamera(session, { resolution: 'medium' }); // session must be 'started'
+camera.stream.addListener('onStateChange', ({ state }) => console.log(state));
+camera.stream.addListener('onError', ({ code }) => console.warn(code));
+camera.stream.start();
+
+// later
+camera.stop();     // stops the stream and detaches the camera from the session
+camera.release();
+```
+
+`addCamera` throws `SESSION_IDLE` before the session started and `CAPABILITY_ALREADY_ACTIVE` when a
+camera is already attached.

@@ -1,0 +1,62 @@
+---
+title: "@nosebridge/camera"
+description: API reference for the camera, its stream, photos, recording and frame processors.
+sidebar:
+  order: 11
+---
+
+## Functions and hooks
+
+| Export | Description |
+| --- | --- |
+| `addCamera(session, configuration?): Camera` | Attaches the camera to a started session. Throws `SESSION_IDLE` or `CAPABILITY_ALREADY_ACTIVE`. |
+| `useCamera(session, options?)` | `{ camera, stream, streamState, error }`. Options: the stream configuration plus `enabled` and `autoStart`. |
+| `useStreamState(stream)` | `StreamState \| null` |
+| `usePhotoState(photo)` | `PhotoState \| null` |
+| `setFrameProcessor(stream, processor, options?)` | Runs a worklet on frames. Needs `react-native-worklets`. |
+| `useFrameProcessor(stream, processor, deps, options?)` | The same, for a component's lifetime. |
+| `<WearablesCameraView stream resizeMode? />` | Native preview. `resizeMode`: `contain` (default), `cover`, `stretch`. |
+
+## `Camera`
+
+| Member | Description |
+| --- | --- |
+| `state: CameraState` | `starting`, `started`, `stopping`, `stopped` |
+| `stream: CameraStream` | |
+| `photo: CameraPhoto` | Full-quality photos. Experimental. |
+| `stop()` | Stops the camera and stream and detaches it from the session. |
+| Events | `onStateChange({ state })` |
+
+## `CameraStream`
+
+| Member | Description |
+| --- | --- |
+| `state: StreamState` | `stopped`, `waitingForDevice` (iOS), `starting`, `started`, `streaming`, `paused`, `stopping`, `closed` (Android) |
+| `configuration` | The configuration in use, with defaults filled in. |
+| `start()`, `stop()` | A stopped stream can't restart. |
+| `capturePhoto({ format? }): Promise<Photo>` | While streaming. `format` (`jpeg`, `heic`) is iOS only. |
+| `takeSnapshot(): Promise<Snapshot>` | The latest raw frame as a JPEG. |
+| `startRecording({ audio? })`, `stopRecording(): Promise<Recording>`, `isRecording` | MP4 recording. |
+| `removeFrameProcessor()` | |
+| Events | `onStateChange({ state })`, `onError({ code, message })` |
+
+## `CameraPhoto`
+
+Experimental. `state` (`stopped`, `starting`, `started`, `stopping`), `start()`, `stop()`,
+`capture({ resolution?, quality? }): Promise<CapturedPhoto>`. Events: `onStateChange`,
+`onTransferProgress({ bytesReceived, totalBytes, fraction })`, `onError`.
+
+## Types
+
+| Type | Shape |
+| --- | --- |
+| `StreamConfiguration` | `{ codec?: 'raw' \| 'hevc', resolution?: 'low' \| 'medium' \| 'high', frameRate?: 2 \| 7 \| 15 \| 24 \| 30, audio?: boolean \| { sampleRate?: 16000 \| 44100 \| 48000, channels?: 1 \| 2 } }` |
+| `Photo` | `{ uri, format, width, height }` |
+| `CapturedPhoto` | `Photo & { timestamp }` |
+| `Snapshot` | `{ uri, width, height }` |
+| `Recording` | `{ uri, duration, width, height, hasAudio }` |
+| `FrameProcessorOptions` | `{ fps?: number, pixels?: 'none' \| 'gray' \| 'rgba', width?: number }` |
+| `Frame` | `{ timestamp, sourceWidth, sourceHeight, width, height, bytesPerRow, pixelFormat, pixels }` |
+| `CameraErrorCode` | See [Error codes](/reference/error-codes/#camera). |
+
+Files (`Photo`, `Snapshot`, `Recording`) are written to the app's cache directory as `file://` URIs.

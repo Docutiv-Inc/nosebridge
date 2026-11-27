@@ -1,0 +1,84 @@
+---
+title: Config plugin
+description: Every option of the @nosebridge/core and @nosebridge/camera config plugins.
+sidebar:
+  order: 1
+---
+
+## `@nosebridge/core`
+
+Required. Pass options as the second element of the plugin entry:
+
+```json title="app.json"
+{
+  "expo": {
+    "scheme": "myapp",
+    "plugins": [["@nosebridge/core", { "metaAppId": "1234567890", "clientToken": "AR|…" }]]
+  }
+}
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `urlScheme` | string | The app's `scheme` | URL scheme Meta AI uses to return to your app. The build fails if neither is set. |
+| `metaAppId` | string | `"0"` | App ID from the Wearables Developer Center. `"0"` works with Developer Mode. |
+| `clientToken` | string | `"0"` | Client token from the Wearables Developer Center. |
+| `teamId` | string | `ios.appleTeamId`, then `$(DEVELOPMENT_TEAM)` | Apple Developer Team ID (iOS). |
+| `analyticsOptOut` | boolean | Not set | Opt out of Meta's SDK analytics and crash reporting (iOS). |
+| `bluetoothUsageDescription` | string | "Connects to your Meta AI glasses." | iOS Bluetooth usage text. |
+| `datVersion` | `{ ios?: string, android?: string }` | The version this release was built against | Pin a different toolkit version. |
+
+### What it writes
+
+**iOS**
+
+- `MWDAT` in Info.plist: `AppLinkURLScheme`, `MetaAppID`, `ClientToken`, `TeamID`, and
+  `Analytics.OptOut` when set.
+- Your URL scheme in `CFBundleURLTypes`.
+- `UIBackgroundModes`: `processing`, `bluetooth-central`, `bluetooth-peripheral`.
+- `NSBluetoothAlwaysUsageDescription`.
+- Removes the `com.meta.ar.wearable` external accessory protocol, which can make App Review ask for
+  an MFi PPID Meta can't provide.
+- Raises the deployment target to 17.2.
+- A build phase that embeds and signs the Meta frameworks your app links.
+
+**Android**
+
+- Permissions: `BLUETOOTH`, `BLUETOOTH_CONNECT`, `INTERNET`.
+- Manifest metadata `com.meta.wearable.mwdat.APPLICATION_ID` and `com.meta.wearable.mwdat.CLIENT_TOKEN`.
+- An intent filter for your URL scheme on the main activity.
+- Raises `minSdkVersion` to 29.
+
+## `@nosebridge/camera`
+
+Adds what the camera stream needs on iOS: the phone joins a Wi-Fi network the glasses host.
+
+| Option | Type | Default |
+| --- | --- | --- |
+| `localNetworkUsageDescription` | string | "Finds and connects to your Meta AI glasses over Wi-Fi to stream video." |
+
+It writes `NSLocalNetworkUsageDescription`, the `_bonjour._tcp` Bonjour service, and the
+`HotspotConfiguration` and `wifi-info` entitlements.
+
+## Microphone
+
+Streaming audio from the glasses needs a microphone usage description and the `audio` background
+mode on iOS. Core exports a plugin for it; add it from `app.config.ts`:
+
+```ts title="app.config.ts"
+import { withNosebridgeMicrophone } from '@nosebridge/core/plugin';
+import type { ExpoConfig } from 'expo/config';
+
+const config: ExpoConfig = {
+  name: 'My App',
+  slug: 'my-app',
+  scheme: 'myapp',
+  plugins: [
+    '@nosebridge/core',
+    '@nosebridge/camera',
+    [withNosebridgeMicrophone, { microphoneUsageDescription: 'Hears you through your glasses.' }],
+  ],
+};
+
+export default config;
+```

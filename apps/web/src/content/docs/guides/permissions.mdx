@@ -1,0 +1,66 @@
+---
+title: Permissions
+description: Check and request the glasses camera and microphone permissions.
+sidebar:
+  order: 2
+---
+
+The glasses have their own permissions, granted per app in the Meta AI app: `camera` and
+`microphone`. They're separate from the phone's camera and microphone permissions, and the user
+can change them in Meta AI at any time.
+
+| Call | What it does |
+| --- | --- |
+| `Wearables.checkPermissionStatus(permission)` | Reads the status silently. Resolves `granted` or `denied`. |
+| `Wearables.requestPermission(permission)` | Opens Meta AI to ask the user, then resolves with their answer. |
+
+Both need a registered app and linked glasses; without them they reject with `NOT_REGISTERED`,
+`NO_DEVICE` or `NO_DEVICE_WITH_CONNECTION`.
+
+## Ask when you need it
+
+Check first, and request only when the user is about to use the feature:
+
+```tsx
+import { Wearables } from '@nosebridge/core';
+
+async function ensureCameraPermission(): Promise<boolean> {
+  if ((await Wearables.checkPermissionStatus('camera')) === 'granted') return true;
+  return (await Wearables.requestPermission('camera')) === 'granted';
+}
+```
+
+## Keep it current
+
+Because the answer lives in Meta AI, check again when your app comes back to the foreground:
+
+```tsx
+import { Wearables, type PermissionStatus } from '@nosebridge/core';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+
+function useCameraPermission(ready: boolean) {
+  const [status, setStatus] = useState<PermissionStatus | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const check = () => Wearables.checkPermissionStatus('camera').then(setStatus, () => setStatus(null));
+    check();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    return () => subscription.remove();
+  }, [ready]);
+  return status;
+}
+```
+
+Pass `ready` as "registered and at least one device linked". The example app's
+[`usePermission`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/glasses/usePermission.ts)
+does the same with request state and errors.
+
+## What each permission unlocks
+
+| Permission | Needed for |
+| --- | --- |
+| `camera` | Streaming, photos, snapshots, recording, `camera.photo` |
+| `microphone` | [Speech recognition](/experimental/speech/) and streamed audio (`audio` in the [stream configuration](/guides/camera/#audio)) |

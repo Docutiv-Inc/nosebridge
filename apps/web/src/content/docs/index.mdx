@@ -1,0 +1,69 @@
+---
+title: Nosebridge
+description: Expo and React Native bridge for the Meta Wearables Device Access Toolkit.
+sidebar:
+  label: Introduction
+  order: 0
+---
+
+Nosebridge connects your Expo app to Meta's AI glasses. Stream and photograph with the glasses
+camera, draw interfaces on Meta Ray-Ban Display glasses in JSX, and build without hardware using
+simulated glasses. It wraps Meta's [Wearables Device Access Toolkit](https://wearables.developer.meta.com/docs/develop/)
+(DAT) on iOS and Android behind one TypeScript API: Meta ships the toolkit for native apps only, so
+React Native had no way in. [Why Nosebridge](/why-nosebridge/) tells the story.
+
+```tsx
+import { useCamera, WearablesCameraView } from '@nosebridge/camera';
+import { useDeviceSession } from '@nosebridge/core';
+
+export function GlassesPreview() {
+  const { session } = useDeviceSession();
+  const { stream } = useCamera(session, { resolution: 'medium', frameRate: 24 });
+  return <WearablesCameraView stream={stream} style={{ flex: 1 }} />;
+}
+```
+
+<CardGrid>
+  <Card title="Installation" icon="ph:download-simple" href="/get-started/installation/">
+    Add the packages and the config plugin to an Expo app.
+  </Card>
+  <Card title="Quickstart" icon="ph:rocket-launch" href="/get-started/quickstart/">
+    Connect glasses and show their camera in a few steps.
+  </Card>
+  <Card title="Simulated glasses" icon="ph:eyeglasses" href="/guides/simulated-glasses/">
+    Develop and test without hardware or the Meta AI app.
+  </Card>
+  <Card title="Example app" icon="ph:device-mobile" href="/example-app/">
+    A complete app that uses every package, written to be read.
+  </Card>
+</CardGrid>
+
+## Packages
+
+Nosebridge mirrors the toolkit's modules: install only what you use.
+
+| Package | What it does |
+| --- | --- |
+| `@nosebridge/core` | Setup, registration with Meta AI, permissions, devices, sessions, the config plugin |
+| `@nosebridge/camera` | Camera streaming, native preview, photos, recording, frame processors |
+| `@nosebridge/display` | Layouts, images, video and taps on Meta Ray-Ban Display glasses, written in JSX |
+| `@nosebridge/mock-device` | Simulated glasses, including an in-app display preview, for development and tests |
+| `@nosebridge/inputs` | Experimental: touchpad swipes, the capture and action buttons, Neural Band gestures |
+| `@nosebridge/motion` | Experimental: accelerometer, gyroscope, magnetometer and head orientation |
+| `@nosebridge/speech` | Experimental: speech recognition on the glasses |
+
+The experimental packages, and voice invocations ("Hey Meta, open your app") in
+`@nosebridge/core`, wrap features Meta marks "dev and beta only". They work in development and beta
+builds, not in apps released to the public. See [Experimental features](/experimental/overview/).
+
+## Supported glasses
+
+Ray-Ban Meta, Ray-Ban Meta Optics, Oakley Meta HSTN, Oakley Meta Vanguard, Meta glasses and
+Meta Ray-Ban Display. The display APIs need Meta Ray-Ban Display; everything else works on every
+model the toolkit supports.
+
+<Aside type="note" title="Community project">
+  Nosebridge is not affiliated with or endorsed by Meta. Using the toolkit means agreeing to the
+  [Meta Wearables Developer Terms](https://wearables.developer.meta.com/terms). Nosebridge never
+  bundles Meta's binaries: your app downloads the toolkit from Meta when it builds.
+</Aside>

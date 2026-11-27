@@ -1,0 +1,126 @@
+---
+title: Devices and sessions
+description: List linked glasses, choose which ones to use, and manage the session that connects to them.
+sidebar:
+  order: 3
+---
+
+## Devices
+
+`useDevices()` returns every pair of glasses linked to Meta AI, kept up to date. `useDevice(id)`
+returns one. Outside React, use `Wearables.getDevices()`, `Wearables.getDevice(id)` and
+`Wearables.addDevicesListener`.
+
+```tsx
+import { useDevices } from '@nosebridge/core';
+
+function DeviceList() {
+  const devices = useDevices();
+  return devices.map((device) => (
+    <Text key={device.id}>
+      {device.name} · {device.linkState} · {device.batteryLevel ?? '?'}%
+    </Text>
+  ));
+}
+```
+
+A `Device` is a snapshot:
+
+| Field | Values |
+| --- | --- |
+| `type` | `rayBanMeta`, `rayBanMetaOptics`, `oakleyMetaHSTN`, `oakleyMetaVanguard`, `metaGlasses`, `metaRayBanDisplay`, `unknown` |
+| `linkState` | `disconnected`, `connecting`, `connected` |
+| `compatibility` | `compatible`, `deviceUpdateRequired`, `sdkUpdateRequired`, `undefined` |
+| `supportsDisplay` | `true` for Meta Ray-Ban Display |
+| `batteryLevel`, `chargingState` | 0–100 or `null`; `charging`, `notCharging`, `unknown` |
+| `donState`, `hingeState` | Worn (`donned`/`doffed`); arms `open`/`closed` |
+| `thermalLevel` | `none` up to `critical`, `emergency`, `shutdown` |
+| `firmwareVersion` | Android only; `null` on iOS |
+
+### Out-of-date firmware
+
+When `compatibility` is `deviceUpdateRequired`, the glasses need a firmware update:
+`Wearables.openFirmwareUpdate()` opens Meta AI on that screen. A session error with
+`DAT_APP_UPDATE_REQUIRED` means Meta AI needs to update your app's companion on the glasses:
+`Wearables.openDATGlassesAppUpdate()`.
+
+## Choose glasses with a selector
+
+A `DeviceSelector` decides which glasses a session uses:
+
+```ts
+{ type: 'auto' }                           // the best available glasses, following changes
+{ type: 'auto', requireDisplay: true }     // only Meta Ray-Ban Display glasses
+{ type: 'specific', deviceId: device.id }  // always this pair
+```
+
+`Wearables.getActiveDeviceId(selector)` tells you which device a selector would pick right now,
+or `null`. Creating a session when it's `null` fails with `NO_ELIGIBLE_DEVICE`.
+
+## Sessions
+
+A `DeviceSession` is a connection to one pair of glasses. Its `state` moves through:
+
+| State | Meaning |
+| --- | --- |
+| `idle` | Created, not started. Add listeners, then call `start()`. |
+| `starting` | Connecting. |
+| `started` | Connected. Attach capabilities now. |
+| `paused` | Paused by you or by the glasses. Capabilities stay attached. |
+| `stopping`, `stopped` | Ending; `stopped` is final. Create a new session to connect again. |
+
+### With the hook
+
+`useDeviceSession` creates a session while the component is mounted, starts it, and stops and
+releases it on unmount or when the selector changes. A stopped session is replaced the next time
+`enabled` turns `true`.
+
+```tsx
+const registration = useRegistrationState();
+const { session, state, error } = useDeviceSession({
+  selector: { type: 'auto' },
+  enabled: registration === 'registered',
+});
+```
+
+Pass `autoStart: false` to start it yourself.
+
+### By hand
+
+```ts
+const session = Wearables.createSession({ type: 'auto' });
+session.addListener('onStateChange', ({ state }) => console.log(state));
+session.addListener('onError', ({ code, message }) => console.warn(code, message));
+session.start();
+
+// later
+session.stop();
+session.release();
+```
+
+`start()` returns immediately; watch `onStateChange` for `started` and `onError` for failures.
+`pause()` and `resume()` do nothing outside `started` and `paused`. `session.device` is a live
+snapshot of its glasses and `session.deviceId` is known once it picked them.
+
+## One session for the whole app
+
+Capabilities attach to a session, and several can share one. Open the session once, near the root,
+and pass it down through context, so the camera screen and the display screen use the same
+connection:
+
+```tsx
+const GlassesContext = createContext<DeviceSession | null>(null);
+
+export function GlassesProvider({ children }: { children: ReactNode }) {
+  const registration = useRegistrationState();
+  const devices = useDevices();
+  const { session } = useDeviceSession({
+    enabled: registration === 'registered' && devices.length > 0,
+  });
+  return <GlassesContext value={session}>{children}</GlassesContext>;
+}
+```
+
+Waiting for linked devices avoids `NO_ELIGIBLE_DEVICE`. The example app's
+[`GlassesProvider`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/glasses/GlassesProvider.tsx)
+is a complete version: it also lets the user pick glasses and pause the connection.

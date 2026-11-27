@@ -1,0 +1,13 @@
+---
+/* The landing page in every locale except English, at `/<locale>/`. */
+import Landing from '@/components/Landing.astro';
+import { type Locale, prefixedLocales } from '@/i18n';
+
+export function getStaticPaths() {
+  return prefixedLocales.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+---
+
+<Landing locale={locale} />

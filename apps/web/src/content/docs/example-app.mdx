@@ -1,0 +1,57 @@
+---
+title: Example app
+description: A complete app that uses every Nosebridge package, written to be read.
+sidebar:
+  order: 90
+---
+
+[`apps/example`](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/example) connects to Meta
+glasses, streams and photographs with their camera, shows a hands-free cooking guide on Meta
+Ray-Ban Display glasses, tries the experimental features on a Labs tab, and simulates all of it when
+you have no glasses. Each screen is one file, and the comments explain what each Nosebridge call
+does and why.
+
+## Run it
+
+You need a development build. From the repository root:
+
+```sh
+pnpm install
+pnpm build                # build the @nosebridge/* packages
+cd apps/example
+npx expo run:ios          # or: npx expo run:android
+```
+
+On an iOS Simulator or Android emulator, the app starts with simulated Meta Ray-Ban Display
+glasses, so every tab works right away. On a phone, connect real glasses from the Glasses tab, or
+turn on simulated glasses in the Simulator tab.
+
+## Where to look
+
+| To learn how to… | Read |
+| --- | --- |
+| Initialize, answer Meta AI registrations, share one session | [`src/glasses/GlassesProvider.tsx`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/glasses/GlassesProvider.tsx) |
+| Connect to Meta AI, list devices, pick glasses, pause the session | [`src/app/index.tsx`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/app/index.tsx) |
+| Check and request glasses permissions | [`src/glasses/usePermission.ts`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/glasses/usePermission.ts) |
+| Turn error codes into messages and actions | [`src/glasses/errors.ts`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/glasses/errors.ts) |
+| Stream, take photos and snapshots, record | [`src/app/camera.tsx`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/app/camera.tsx) |
+| Read frames with a frame processor | [`src/camera/useBrightness.ts`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/camera/useBrightness.ts) |
+| Keep photos and recordings | [`src/media/library.ts`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/media/library.ts) |
+| Show content on the display, handle taps, play video | [`src/app/display.tsx`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/app/display.tsx) |
+| Write glasses layouts in JSX | [`src/display/RecipeOnGlasses.tsx`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/display/RecipeOnGlasses.tsx) |
+| Show images on the glasses | [`src/display/PhotosOnGlasses.tsx`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/display/PhotosOnGlasses.tsx) |
+| Inputs, motion and speech (experimental) | [`src/app/labs.tsx`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/app/labs.tsx) |
+| Simulate glasses during development | [`src/simulator/SimulatorProvider.tsx`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/simulator/SimulatorProvider.tsx) |
+| Control simulated hardware with `<MockDevicePanel>` | [`src/app/simulator.tsx`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/app/simulator.tsx) |
+| Test end to end against simulated glasses | [`.maestro/`](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/example/.maestro) |
+
+## How it fits together
+
+- **One session for the whole app.** `GlassesProvider` opens a device session once glasses are
+  available and closes it when they go away. The camera and the display attach to it, so the tabs
+  share it.
+- **The camera streams only while you look at it, or while it records.** That saves the glasses'
+  battery.
+- **The phone owns the state; the glasses render it.** The cooking guide's step and timer live in a
+  hook on the phone. Both screens render from it, and taps on either side update both.
+- **Simulation is development-only.** Release builds talk only to real glasses.

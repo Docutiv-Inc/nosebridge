@@ -1,0 +1,10 @@
+---
+/* The site's logo, inline so it takes the text colour in light and dark. The
+   drawing lives in logo.ts, which the social cards read too. */
+import { logo, logoViewBox } from "./logo";
+
+interface Props { class?: string }
+// Callers set the height; the width follows the drawing's ratio.
+const { class: cls = "h-5 w-auto" } = Astro.props;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox={logoViewBox} class={cls} style={`aspect-ratio: ${logo.width} / ${logo.height}`} aria-hidden="true">{logo.paths.map(({ d, strokeWidth }) => <path d={d} fill="currentColor" stroke={strokeWidth ? "currentColor" : undefined} stroke-width={strokeWidth} />)}</svg>

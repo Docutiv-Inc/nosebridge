@@ -1,0 +1,73 @@
+---
+title: How Nosebridge works
+description: Registration, devices, sessions and capabilities, and how the hooks fit on top.
+sidebar:
+  label: Concepts
+  order: 3
+---
+
+Nosebridge follows the toolkit's model closely, so Meta's documentation applies too. This page
+names the pieces and how they connect.
+
+## The Meta AI app is the gateway
+
+Your app never pairs with the glasses itself. The user pairs their glasses in the **Meta AI app**,
+and your app **registers** with Meta AI to use them. Registration, permission requests and
+firmware updates all happen in Meta AI, which then opens your app again through its URL scheme.
+Nosebridge forwards those URLs to the toolkit for you.
+
+## The pieces
+
+| Piece | What it is | Where |
+| --- | --- | --- |
+| `Wearables` | The toolkit's entry point: initialization, registration, permissions, devices, sessions | `@nosebridge/core` |
+| `Device` | A snapshot of a linked pair of glasses: model, connection, battery, worn or not | `@nosebridge/core` |
+| `DeviceSelector` | Which glasses a session uses: the best available (`auto`) or one (`specific`) | `@nosebridge/core` |
+| `DeviceSession` | A connection to one pair of glasses, with a lifecycle | `@nosebridge/core` |
+| Capability | A feature attached to a started session: camera, display, inputs, motion, speech | Each package |
+
+The flow is always the same:
+
+1. `Wearables.initialize()`
+2. Register with Meta AI (`startRegistration`), once per install.
+3. Ask for the permissions you need (`requestPermission('camera')`).
+4. Create a session (`createSession`), add listeners, then `start()` it.
+5. When the session is `started`, attach capabilities: `addCamera(session)`, `addDisplay(session)`.
+6. Stop capabilities and the session when you're done.
+
+## Sessions and capabilities
+
+A session moves through `idle`, `starting`, `started`, `paused`, `stopping` and `stopped`.
+`stopped` is final: create a new session to connect again. The glasses can pause a session, for
+example when the wearer takes them off; capabilities stay attached and continue on resume.
+
+Each capability can be attached once per session. Stopping a capability (`camera.stop()`,
+`display.stop()`, or `remove()` on the experimental ones) detaches it, so you can attach it again.
+Several capabilities can share one session: open one session for the whole app and attach what
+each screen needs. See [Devices and sessions](/guides/devices-and-sessions/).
+
+## Hooks or objects
+
+Every package has two layers:
+
+- **Objects** mirror the toolkit: `Wearables.createSession()`, `addCamera()`, `addDisplay()`. They're
+  native handles (Expo shared objects) with `addListener` for events. Call `release()` on the ones
+  you create yourself once you're done.
+- **Hooks** manage those objects for a component's lifetime: `useDeviceSession`, `useCamera`,
+  `useDisplay`, `<WearablesDisplay>`. They create, start, stop and release for you, and turn
+  events into state.
+
+Use the hooks in components and the objects in services, tests or code outside React.
+
+## Native frames stay native
+
+Camera frames never cross into JavaScript. `WearablesCameraView` draws them natively, recordings
+and snapshots are written natively, and you read pixels with a
+[frame processor](/guides/frame-processors/): a worklet that gets a small, scaled copy at the rate
+you choose.
+
+## Errors
+
+Failures carry a `code` that's the same on iOS and Android. Calls throw (or reject with) an error
+that has a `code`; long-running objects report `{ code, message }` through `onError` and the hooks'
+`error`. See [Handle errors](/guides/errors/) and the [error codes](/reference/error-codes/).

@@ -1,0 +1,79 @@
+---
+import Logo from '@/components/Logo.astro';
+import { Separator } from '@/components/ui/separator';
+import { type Dictionary, type Locale, localizePath } from '@/i18n';
+import { docs, site } from '@/lib/site';
+
+interface Props {
+  t: Dictionary;
+  locale: Locale;
+}
+const { t, locale } = Astro.props;
+const l = t.footer.links;
+
+const columns = [
+  {
+    title: t.footer.product,
+    links: [
+      { href: docs('/'), label: l.docs },
+      { href: docs('/get-started/quickstart/'), label: l.quickstart },
+      { href: docs('/example-app/'), label: l.exampleApp },
+      { href: docs('/why-nosebridge/'), label: l.whyNosebridge },
+    ],
+  },
+  {
+    title: t.footer.resources,
+    links: [
+      { href: site.github, label: l.github, external: true },
+      { href: `${site.github}/issues`, label: l.issues, external: true },
+      { href: site.npm, label: l.npm, external: true },
+    ],
+  },
+  {
+    title: t.footer.legal,
+    links: [
+      { href: `${site.github}/blob/main/LICENSE`, label: l.license, external: true },
+      { href: site.metaTerms, label: l.metaTerms, external: true },
+    ],
+  },
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t">
+  <div class="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <div class="flex flex-col gap-4">
+      <a href={localizePath(locale, '/')} class="text-brand" aria-label={t.a11y.home}>
+        <Logo class="h-6 w-auto" />
+      </a>
+      <p class="max-w-xs text-sm text-muted-foreground">{t.footer.tagline}</p>
+    </div>
+    {
+      columns.map((col) => (
+        <div class="flex flex-col gap-3">
+          <h2 class="text-sm font-medium">{col.title}</h2>
+          <ul class="flex flex-col gap-2">
+            {col.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  {...('external' in link && link.external ? { target: '_blank', rel: 'noopener' } : {})}
+                  class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <Separator />
+    <div class="flex flex-col gap-2 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {t.footer.copyright}</p>
+      <p class="max-w-xl sm:text-right">{t.footer.notAffiliated}</p>
+    </div>
+  </div>
+</footer>

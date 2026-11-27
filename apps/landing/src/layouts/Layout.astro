@@ -1,0 +1,84 @@
+---
+import '@/styles/globals.css';
+
+import { defaultLocale, type Locale, locales, localeTags, localizePath } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  ogAlt: string;
+  /** The page's path without the locale prefix, for canonical and hreflang links. */
+  path?: string;
+  noindex?: boolean;
+}
+
+const { locale, title, description, ogAlt, path = '/', noindex = false } = Astro.props;
+const site = Astro.site ?? new URL('https://nosebridge.dev');
+const canonical = new URL(localizePath(locale, path), site).href;
+const ogImage = new URL('/og.png', site).href;
+---
+
+<!doctype html>
+<html lang={localeTags[locale]} class="js-pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {
+      locales.map((l) => (
+        <link rel="alternate" hreflang={localeTags[l]} href={new URL(localizePath(l, path), site).href} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={new URL(localizePath(defaultLocale, path), site).href} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#252525" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nosebridge" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta property="og:locale" content={localeTags[locale].replace('-', '_')} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Before first paint: apply the saved theme (or the system's) so the page
+         never flashes the wrong one, and mark that scroll reveals can run. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const media = window.matchMedia('(prefers-color-scheme: dark)');
+        const read = () => {
+          try {
+            return localStorage.getItem('theme') ?? 'system';
+          } catch {
+            return 'system';
+          }
+        };
+        const apply = () => {
+          const theme = read();
+          root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && media.matches));
+        };
+        apply();
+        media.addEventListener('change', apply);
+        window.__applyTheme = apply;
+        root.classList.replace('js-pending', 'js');
+      })();
+    </script>
+  </head>
+  <body class="min-h-dvh">
+    <slot />
+    <script>
+      import '@/lib/reveal';
+    </script>
+  </body>
+</html>

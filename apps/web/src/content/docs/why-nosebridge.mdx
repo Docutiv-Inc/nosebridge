@@ -1,0 +1,46 @@
+---
+title: Why Nosebridge
+description: Meta ships the glasses toolkit for native iOS and Android only. Nosebridge brings it to React Native and Expo.
+sidebar:
+  order: 1
+---
+
+Meta's [Wearables Device Access Toolkit](https://wearables.developer.meta.com/docs/develop/) lets
+phone apps use Meta's AI glasses: their camera, their display, their controls. Meta publishes it for
+native apps only, as a Swift package for iOS and a Kotlin library for Android. There is no official
+SDK for React Native or Expo.
+
+That leaves React Native teams with two options: write and maintain the Swift and Kotlin
+integration themselves, twice, or skip the glasses. We built Nosebridge so they don't have to choose.
+
+## What it gives you
+
+- **One TypeScript API on both platforms.** The same calls, states and error codes on iOS and
+  Android, so your app has one code path.
+- **The whole toolkit.** Registration, permissions, sessions, the camera, the display, simulated
+  glasses, and Meta's experimental inputs, motion, speech and voice invocations.
+- **React-first.** Hooks that manage native objects for a component's lifetime, and JSX for the
+  glasses display, with state kept in your components.
+- **Expo-native setup.** A config plugin writes the Info.plist, entitlements, manifest and build
+  settings, so `npx expo prebuild` is all the native setup you do.
+
+## How it's built
+
+- **It mirrors Meta's toolkit.** One package per toolkit module, with the same names and the same
+  lifecycle. Meta's documentation applies, and new toolkit releases map cleanly onto Nosebridge.
+- **Frames stay native.** Video is rendered, recorded and processed in native code; JavaScript gets
+  only what you ask for, through [frame processors](/guides/frame-processors/).
+- **Meta's binaries stay Meta's.** Nosebridge never bundles the toolkit. Your app downloads it from
+  Meta (Swift Package Manager and Maven Central) when it builds, under Meta's terms.
+- **Experimental means opt-in.** Features Meta marks "dev and beta only" live in separate packages
+  or carry an `@experimental` tag, so a public app never ships them by accident. See
+  [Experimental features](/experimental/overview/).
+- **You can build without glasses.** Meta's mock device kit is a first-class package, with a
+  control panel and an in-app preview of the display. See
+  [Simulated glasses](/guides/simulated-glasses/).
+
+## Open source
+
+Nosebridge is MIT-licensed and developed in the open on
+[GitHub](https://github.com/Docutiv-Inc/nosebridge). It's a community project, not affiliated with or
+endorsed by Meta. If Meta publishes an official React Native SDK, we'll say so here.

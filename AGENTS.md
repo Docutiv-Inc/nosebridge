@@ -12,6 +12,8 @@ changing podspecs, `packages/core/ios/nosebridge_dat.rb` or the config plugin.
 - `packages/core/plugin`: Expo config plugin (Info.plist, entitlements, manifest, Xcode project)
 - `apps/example`: example app using every package; part of the documentation, so keep its code
   commented and readable (`src/ui` is app-only design code)
+- `apps/web`: docs site (Nimbus, Astro). Its own `AGENT.md` covers editing it. Keep pages in step
+  with the package APIs when they change
 
 ## Conventions
 

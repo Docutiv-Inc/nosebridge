@@ -1,0 +1,85 @@
+---
+import { ArrowUpRightIcon } from 'lucide-react';
+
+import CodeBlock from '@/components/CodeBlock.astro';
+import SectionHeading from '@/components/sections/SectionHeading.astro';
+import { buttonVariants } from '@/components/ui/button';
+import type { Dictionary } from '@/i18n';
+import { docs, installCommand } from '@/lib/site';
+import { configSnippet, hookSnippet } from '@/lib/snippets';
+
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+const q = t.quickstart;
+
+const code = [
+  { code: installCommand, lang: 'sh' as const, title: 'Terminal' },
+  { code: configSnippet, lang: 'json' as const, title: 'app.json' },
+  { code: hookSnippet, lang: 'tsx' as const, title: 'GlassesPreview.tsx' },
+];
+
+const inline = (text: string) =>
+  text
+    .split(/(`[^`]+`)/)
+    .map((part) => (part.startsWith('`') ? { code: true, text: part.slice(1, -1) } : { code: false, text: part }));
+---
+
+<section id="quickstart" class="scroll-mt-20 border-t bg-muted/30 py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <SectionHeading eyebrow={q.eyebrow} title={q.title} subtitle={q.subtitle} />
+
+    <div class="mt-16 grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-12">
+      <ol class="relative flex flex-col gap-10">
+        <!-- The line that joins the step numbers. -->
+        <span aria-hidden="true" class="absolute top-4 bottom-4 left-[15px] w-px bg-border"></span>
+        {
+          q.steps.map((step, i) => (
+            <li class="relative grid gap-4 pl-12" data-reveal style={`--reveal-delay: ${i * 60}ms`}>
+              <span class="absolute top-0 left-0 flex size-8 items-center justify-center rounded-full border bg-background font-mono text-xs font-medium shadow-xs">
+                {i + 1}
+              </span>
+              <div class="flex flex-col gap-1 pt-1">
+                <h3 class="font-semibold tracking-tight">{step.title}</h3>
+                <p class="text-sm leading-relaxed text-muted-foreground">
+                  {inline(step.body).map((part) =>
+                    part.code ? <code class="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground">{part.text}</code> : part.text,
+                  )}
+                </p>
+              </div>
+              <CodeBlock
+                code={code[i]!.code}
+                lang={code[i]!.lang}
+                title={code[i]!.title}
+                copyLabel={t.copy.copy}
+                copiedLabel={t.copy.copied}
+                class="bg-background"
+              />
+            </li>
+          ))
+        }
+      </ol>
+
+      <aside class="lg:sticky lg:top-24 lg:self-start" data-reveal style="--reveal-delay: 120ms">
+        <div class="rounded-xl border bg-background p-6 shadow-xs">
+          <h3 class="font-semibold tracking-tight">{q.requirements.title}</h3>
+          <dl class="mt-4 flex flex-col divide-y text-sm">
+            {
+              q.requirements.items.map((item) => (
+                <div class="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0">
+                  <dt class="font-mono text-xs text-muted-foreground">{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <a href={docs('/get-started/installation/')} class={buttonVariants({ variant: 'outline', size: 'sm', className: 'mt-6 w-full' })}>
+              {q.requirements.cta}
+              <ArrowUpRightIcon />
+            </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

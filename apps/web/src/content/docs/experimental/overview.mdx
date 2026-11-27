@@ -1,0 +1,39 @@
+---
+title: Experimental features
+description: What "dev and beta only" means, and which Nosebridge features it covers.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+Meta ships some toolkit features before they can be used in public apps. Meta marks them
+**"dev and beta only"**: they work in development builds and in beta builds, but an app that uses
+them can't be released to the public yet.
+
+Nosebridge keeps them apart so you only opt in on purpose:
+
+| Feature | Where | Page |
+| --- | --- | --- |
+| Inputs: touchpad, buttons, Neural Band gestures | `@nosebridge/inputs` | [Inputs](/experimental/inputs/) |
+| Motion sensors and head orientation | `@nosebridge/motion` | [Motion](/experimental/motion/) |
+| Speech recognition on the glasses | `@nosebridge/speech` | [Speech](/experimental/speech/) |
+| "Hey Meta, open your app" | `@nosebridge/core` | [Voice invocations](/experimental/voice-invocations/) |
+| Full-quality photos (`camera.photo`) | `@nosebridge/camera` | [Camera](/guides/camera/#full-quality-photos) |
+| Streamed audio (`audio`) | `@nosebridge/camera` | [Camera](/guides/camera/#audio) |
+
+## Versioning
+
+`@nosebridge/inputs`, `@nosebridge/motion` and `@nosebridge/speech` stay at 0.x, outside the
+versioning of the other packages, until Meta publishes the features: their API can change in a minor
+release. The experimental APIs inside core and camera are marked `@experimental` in their types.
+
+## Building for release
+
+Install the experimental packages only in apps you don't release to the public, or remove them
+before you do. Nosebridge links Meta's module for a capability only when its package is installed,
+so an app without `@nosebridge/inputs` doesn't contain Meta's inputs module at all.
+
+## Simulated glasses
+
+Every experimental feature works with [simulated glasses](/guides/simulated-glasses/), which have a
+simulator call for each: input events, motion feeds, transcriptions and voice invocations.

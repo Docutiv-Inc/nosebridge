@@ -1,0 +1,28 @@
+---
+import SectionHeading from '@/components/sections/SectionHeading.astro';
+import type { Dictionary } from '@/i18n';
+
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+const p = t.principles;
+---
+
+<section class="border-t py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <SectionHeading eyebrow={p.eyebrow} title={p.title} align="left" />
+    <!-- Numbered like the README banner: a hairline, a number, a title. -->
+    <ol class="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        p.items.map((item, i) => (
+          <li class="flex flex-col gap-3 border-t pt-5" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
+            <span class="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="font-semibold tracking-tight">{item.title}</h3>
+            <p class="text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,87 @@
+---
+title: Handle errors
+description: Catch Nosebridge errors, read their codes, and turn them into messages people can act on.
+sidebar:
+  order: 8
+---
+
+Every Nosebridge failure has a `code` that's the same on iOS and Android. They arrive two ways:
+
+- **Calls** throw, or reject with, an `Error` that has a `code`. Check it with `isNosebridgeError`.
+- **Long-running objects** (sessions, streams, displays) report `{ code, message }` through their
+  `onError` event, and the hooks return it as `error`.
+
+```ts
+import { isNosebridgeError, Wearables } from '@nosebridge/core';
+
+try {
+  await Wearables.startRegistration();
+} catch (error) {
+  if (isNosebridgeError(error, 'META_AI_NOT_INSTALLED')) {
+    showMessage('Install the Meta AI app and pair your glasses there first.');
+  } else if (isNosebridgeError(error)) {
+    showMessage(`${error.code}: ${error.message}`);
+  } else {
+    throw error;
+  }
+}
+```
+
+```tsx
+const { session, error } = useDeviceSession();
+const { stream, error: cameraError } = useCamera(session);
+```
+
+## One shape for both
+
+Normalize both kinds into `{ code, message }`, then map codes to what the user should do:
+
+```ts
+import { isNosebridgeError, type NosebridgeErrorEvent, Wearables } from '@nosebridge/core';
+
+export function toErrorEvent(error: unknown): NosebridgeErrorEvent {
+  if (isNosebridgeError(error)) return { code: error.code, message: error.message };
+  return { code: 'UNKNOWN', message: error instanceof Error ? error.message : String(error) };
+}
+
+interface FriendlyError {
+  message: string;
+  action?: { label: string; run: () => Promise<void> };
+}
+
+export function describeError({ code }: NosebridgeErrorEvent): FriendlyError {
+  switch (code) {
+    case 'NO_ELIGIBLE_DEVICE':
+    case 'NO_DEVICE':
+      return { message: 'Turn your glasses on, unfold them and keep them close to your phone.' };
+    case 'DAT_APP_UPDATE_REQUIRED':
+      return {
+        message: 'Your glasses need an update for this app.',
+        action: { label: 'Update in Meta AI', run: Wearables.openDATGlassesAppUpdate },
+      };
+    case 'THERMAL_CRITICAL':
+    case 'THERMAL_HOT':
+      return { message: 'Your glasses are too warm. Let them cool down for a few minutes.' };
+    default:
+      return { message: 'Something went wrong. Try again.' };
+  }
+}
+```
+
+The example app's [`errors.ts`](https://github.com/Docutiv-Inc/nosebridge/blob/main/apps/example/src/glasses/errors.ts)
+covers every code it can meet.
+
+## Codes worth handling
+
+| Situation | Codes | What to do |
+| --- | --- | --- |
+| Meta AI missing or offline | `META_AI_NOT_INSTALLED`, `NETWORK_UNAVAILABLE` | Ask the user to install Meta AI or connect |
+| Not connected yet | `NOT_REGISTERED` | Show your connect button |
+| No glasses around | `NO_DEVICE`, `NO_DEVICE_WITH_CONNECTION`, `NO_ELIGIBLE_DEVICE` | Ask the user to turn them on and bring them close |
+| Glasses went away | `DEVICE_DISCONNECTED` | Wait: they reconnect in range |
+| Updates | `DAT_APP_UPDATE_REQUIRED`, `INSUFFICIENT_SDK_VERSION` | `openDATGlassesAppUpdate()`, or update your app |
+| Heat and power | `THERMAL_*`, `BATTERY_*`, `PEAK_POWER_*` | Pause and explain |
+| Permission | `PERMISSION_DENIED`, `CAPABILITY_DENIED` | `requestPermission` again |
+| Android Bluetooth | `BLUETOOTH_PERMISSION_DENIED` | Ask for Nearby devices in Android settings |
+
+Every code is listed in [Error codes](/reference/error-codes/).

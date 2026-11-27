@@ -1,0 +1,41 @@
+---
+/* A highlighted code block in a card, with an optional file name and a copy button. */
+import { Code } from 'astro:components';
+
+import CopyButton from '@/components/CopyButton';
+import { cn } from '@/lib/utils';
+
+interface Props {
+  code: string;
+  lang: 'tsx' | 'ts' | 'json' | 'sh';
+  title?: string;
+  copyLabel: string;
+  copiedLabel: string;
+  class?: string;
+  /** Classes for the scrolling area that holds the code. */
+  bodyClass?: string;
+}
+
+const { code, lang, title, copyLabel, copiedLabel, class: cls, bodyClass } = Astro.props;
+---
+
+<div class={cn('group/code relative overflow-hidden rounded-xl border bg-code', cls)}>
+  {
+    title && (
+      <div class="flex h-10 items-center justify-between border-b px-4">
+        <span class="font-mono text-xs text-muted-foreground">{title}</span>
+      </div>
+    )
+  }
+  <div
+    class={cn(
+      'absolute right-2 z-10 opacity-0 transition-opacity group-hover/code:opacity-100 focus-within:opacity-100 max-md:opacity-100',
+      title ? 'top-1' : 'top-2',
+    )}
+  >
+    <CopyButton client:visible text={code} label={copyLabel} copiedLabel={copiedLabel} />
+  </div>
+  <div class={cn('overflow-x-auto p-4', bodyClass)}>
+    <Code code={code} lang={lang} themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} />
+  </div>
+</div>

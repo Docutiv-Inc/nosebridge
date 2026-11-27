@@ -1,0 +1,21 @@
+---
+import Faq from '@/components/Faq';
+import SectionHeading from '@/components/sections/SectionHeading.astro';
+import type { Dictionary } from '@/i18n';
+
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+---
+
+<section id="faq" class="scroll-mt-20 border-t py-24 sm:py-32">
+  <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[20rem_1fr] lg:gap-16">
+    <div class="lg:sticky lg:top-24 lg:self-start">
+      <SectionHeading eyebrow={t.faq.eyebrow} title={t.faq.title} align="left" />
+    </div>
+    <div data-reveal>
+      <Faq client:visible items={t.faq.items} />
+    </div>
+  </div>
+</section>

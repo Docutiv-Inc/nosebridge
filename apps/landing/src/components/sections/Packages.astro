@@ -1,0 +1,57 @@
+---
+import { ArrowUpRightIcon, FlaskConicalIcon } from 'lucide-react';
+
+import SectionHeading from '@/components/sections/SectionHeading.astro';
+import { Badge } from '@/components/ui/badge';
+import type { Dictionary } from '@/i18n';
+import { docs } from '@/lib/site';
+import { packages } from '@/lib/snippets';
+
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+const p = t.packages;
+---
+
+<section id="packages" class="scroll-mt-20 border-t py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <SectionHeading eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+
+    <div class="mx-auto mt-16 max-w-4xl overflow-hidden rounded-xl border bg-card" data-reveal>
+      <ul class="divide-y">
+        {
+          packages.map((pkg) => (
+            <li>
+              <a
+                href={docs(pkg.docs)}
+                class="group flex flex-col gap-1.5 px-5 py-4 transition-colors hover:bg-muted/60 sm:flex-row sm:items-center sm:gap-6 sm:px-6"
+              >
+                <span class="flex min-w-0 items-center gap-2 sm:w-60 sm:shrink-0">
+                  <span class="truncate font-mono text-sm font-medium">{pkg.name}</span>
+                </span>
+                <span class="flex-1 text-sm text-muted-foreground">{p.items[pkg.key]}</span>
+                <span class="flex items-center gap-3">
+                  {pkg.experimental ? (
+                    <Badge variant="outline" className="gap-1 font-normal text-muted-foreground">
+                      <FlaskConicalIcon />
+                      {p.experimental}
+                    </Badge>
+                  ) : (
+                    <Badge variant="secondary" className="font-normal">
+                      {p.stable}
+                    </Badge>
+                  )}
+                  <ArrowUpRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <p class="mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground" data-reveal>
+      {p.experimentalNote}
+    </p>
+  </div>
+</section>

@@ -1,0 +1,12 @@
+---
+/* Highlighted code with no frame, for places that draw their own (the hero). */
+import { Code } from 'astro:components';
+
+interface Props {
+  code: string;
+  lang: 'tsx' | 'ts' | 'json' | 'sh';
+}
+const { code, lang } = Astro.props;
+---
+
+<Code code={code} lang={lang} themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} />

@@ -13,10 +13,10 @@ Pod::Spec.new do |s|
   s.description    = package['description']
   s.license        = package['license']
   s.author         = 'Nosebridge contributors'
-  s.homepage       = 'https://github.com/artem-simutin/nosebridge'
+  s.homepage       = 'https://github.com/Docutiv-Inc/nosebridge'
   s.platforms      = { :ios => '17.2' }
   s.swift_version  = '5.9'
-  s.source         = { git: 'https://github.com/artem-simutin/nosebridge.git' }
+  s.source         = { git: 'https://github.com/Docutiv-Inc/nosebridge.git' }
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'

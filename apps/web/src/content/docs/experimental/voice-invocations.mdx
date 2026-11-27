@@ -1,0 +1,77 @@
+---
+title: Voice invocations
+description: Open your app when the wearer says "Hey Meta, open" and its name.
+sidebar:
+  order: 4
+---
+
+<Render file="experimental" />
+
+With voice invocations, the wearer can say "Hey Meta, open" followed by your app's name. Meta AI
+opens your app and waits for it to say it's ready. They're part of `@nosebridge/core`.
+
+## Set up
+
+Turn on **Voice Invocation** for your app in the
+[Wearables Developer Center](https://wearables.developer.meta.com/). The app's name there is what
+people say.
+
+## Answer invocations
+
+Listen near the root of your app, so an invocation that launched it still arrives. Answer each one
+exactly once, when the app is ready for the wearer: Meta AI waits for the answer and may show a
+fallback without one.
+
+```tsx
+import { useRegistrationState, useVoiceInvocations } from '@nosebridge/core';
+
+function VoiceInvocations() {
+  const registration = useRegistrationState();
+  useVoiceInvocations(
+    (invocation) => {
+      // invocation.type is 'launchApp'
+      prepareHandsFreeMode().then(
+        () => invocation.sendSuccess(),
+        () => invocation.sendFailure('Open the app on your phone to finish setting up.'),
+      );
+    },
+    { enabled: registration === 'registered' },
+  );
+  return null;
+}
+```
+
+`sendSuccess(output?)` and `sendFailure(output?)` resolve with whether Meta AI received the answer.
+`output` is optional text for Meta AI. `invocation.deviceId` is the glasses that asked on iOS, and
+`null` on Android.
+
+The hook returns `{ state, error }`; the state is `starting`, `started` or `stopped`. Pass a
+`selector` to listen to specific glasses.
+
+## Without hooks
+
+```ts
+import { startVoiceInvocations } from '@nosebridge/core';
+
+const stream = startVoiceInvocations({ type: 'auto' });
+stream.addInvocationListener((invocation) => invocation.sendSuccess());
+stream.addErrorListener(({ code }) => console.warn(code));
+// later
+stream.stop(); // also releases it; start a new one to listen again
+```
+
+`isVoiceInvocationLaunch()` tells you whether the app was opened by a voice invocation on Android,
+and returns `null` on iOS, which can't tell. The invocation itself still arrives through the stream.
+
+## Simulate
+
+```ts
+const requestId = glasses.simulateLaunchAppAction(); // null when nothing is listening
+glasses.simulateIncompleteAction();                  // an invocation the app can't act on
+```
+
+`glasses.hasVoiceInvocationApps` tells you whether an app is listening.
+
+Error codes: `DEVICE_NOT_FOUND` (iOS), `INVALID_WEARABLES_INTERFACE` (iOS), `CHANNEL_NOT_CONNECTED`,
+`CHANNEL_ERROR`, `FAIL_TO_SEND_INIT_REQUEST`, `FAIL_TO_SEND_MESSAGE`, `INIT_REQUEST_ERROR`,
+`INVALID_ACTION_MESSAGE_PROTO`, `UNKNOWN_MESSAGE_TYPE`, `ACTION_FAILED`, `INVALID_SESSION_STATE`.

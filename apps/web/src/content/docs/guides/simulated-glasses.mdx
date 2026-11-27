@@ -1,0 +1,131 @@
+---
+title: Simulated glasses
+description: Develop and test without hardware or the Meta AI app, with Meta's mock device kit.
+sidebar:
+  order: 7
+---
+
+`@nosebridge/mock-device` wraps Meta's mock device kit. While it's enabled, every
+`@nosebridge/core` call talks to simulated glasses instead of real ones, so the rest of your code
+doesn't change. It works on phones, the iOS Simulator and Android emulators.
+
+```sh
+npx expo install @nosebridge/mock-device
+```
+
+<Aside type="caution" title="Development only">
+  Keep simulated glasses out of production builds: enable them only when `__DEV__` is true (or for
+  test builds), as the example app does.
+</Aside>
+
+## Turn it on
+
+<Steps>
+  <Step title="Enable the kit">
+    After `Wearables.initialize()`, enable the kit. By default the app starts registered with Meta
+    AI and with every permission granted.
+
+    ```ts
+    import { MockDeviceKit } from '@nosebridge/mock-device';
+
+    MockDeviceKit.enable({ initiallyRegistered: true, initialPermissionsGranted: true });
+    ```
+  </Step>
+  <Step title="Pair glasses">
+    New glasses start powered off and folded. They show up in `Wearables.getDevices()` once they're
+    on and unfolded.
+
+    ```ts
+    const glasses = MockDeviceKit.pairGlasses('metaRayBanDisplay');
+    glasses.powerOn();
+    glasses.unfold();
+    glasses.don();               // worn
+    glasses.setBatteryLevel(82);
+    ```
+
+    Models: `rayBanMeta` (default), `rayBanMetaOptics`, `oakleyMetaHSTN`, `oakleyMetaVanguard`,
+    `metaGlasses`, `metaRayBanDisplay`.
+  </Step>
+  <Step title="Give the camera something to stream">
+    The simulated camera streams a local HEVC (H.265) video, or the phone's own camera on a real
+    device. Photos return an image you choose.
+
+    ```ts
+    import { setMockCameraFeed } from '@nosebridge/mock-device';
+    import { Asset } from 'expo-asset';
+
+    const [feed, photo] = await Asset.loadAsync([
+      require('./assets/camera-feed.mp4'),
+      require('./assets/photo.jpg'),
+    ]);
+    setMockCameraFeed(glasses, { uri: feed.localUri! });      // or { phoneCamera: 'back' }
+    glasses.setCapturedImage(photo.localUri!);                 // stream.capturePhoto()
+    glasses.setCapturedPhoto(photo.localUri!);                 // camera.photo.capture()
+    ```
+
+    Streaming the phone's camera needs the phone camera permission (`NSCameraUsageDescription`,
+    `android.permission.CAMERA`).
+  </Step>
+</Steps>
+
+`MockDeviceKit.disable()` removes every simulated device and returns to real hardware. Native state
+outlives a JavaScript reload but your handles don't, so disable and pair again after a reload.
+
+## The control panel
+
+`<MockDevicePanel>` is a ready-made screen for the simulated hardware: power, folding, wearing,
+battery, temperature, permissions, camera feeds, motion feeds, and a live preview of the display.
+
+```tsx
+import { MockDevicePanel } from '@nosebridge/mock-device';
+
+<MockDevicePanel
+  glasses={glasses}
+  cameraFeeds={[{ label: 'Kitchen clip', feed: { uri: feedUri } }]}
+/>
+```
+
+Pass video files as `cameraFeeds` on a simulator, where the default phone cameras don't exist. Set
+`showDisplayPreview={false}` to hide the display preview.
+
+## Display preview
+
+`<MockDisplayPreview>` shows what simulated Meta Ray-Ban Display glasses are displaying, and you can
+tap it like the wearer would. The display is transparent, so give it a square size and a background:
+
+```tsx
+import { MockDisplayPreview } from '@nosebridge/mock-device';
+
+<MockDisplayPreview glasses={glasses} style={{ width: 300, height: 300, backgroundColor: '#000' }} />
+```
+
+The glasses must be powered on and worn.
+
+## Simulate hardware events
+
+| Call | Simulates |
+| --- | --- |
+| `powerOn()`, `powerOff()`, `fold()`, `unfold()`, `don()`, `doff()` | Power, arms, wearing |
+| `setBatteryLevel(level)`, `setChargingState(state)`, `setThermalLevel(level)` | Battery and temperature |
+| `tap()`, `tapAndHold()` | Touchpad gestures |
+| `setFirmwareUpdateRequired(true)`, `setDATAppUpdateRequired(true)` | Updates Meta AI would ask for |
+| `simulatePhotoCaptureFailure()` | The next `camera.photo.capture()` fails |
+| `sendDisplayClick(identifier)` | A tap on a display element |
+| `MockDeviceKit.permissions.setStatus(permission, status)` | What `checkPermissionStatus` returns |
+| `MockDeviceKit.permissions.setRequestResult(permission, status)` | How the user answers `requestPermission` |
+
+The experimental capabilities have their own simulators: input events (`simulateNav`,
+`simulateCapture`, ...), motion feeds (`setMotionFeed(mockMotion.nod(), true)`), transcriptions
+(`simulateTranscription`) and voice invocations (`simulateLaunchAppAction`). Each experimental page
+shows them.
+
+## End-to-end tests
+
+`MockDeviceKit.startTestServer()` starts an HTTP server that a test runner in another process can
+use to drive the simulated glasses. It resolves with the port; on iOS, `portFilePath` also writes it
+to a file.
+
+The example app runs [Maestro](https://maestro.dev) flows against simulated glasses on every push:
+connecting, streaming, photos, recording, tapping the simulated display and the experimental
+features. Its [`.maestro`](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/example/.maestro)
+folder is a starting point for your own.

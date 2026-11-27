@@ -1,3 +1,5 @@
+![Nosebridge: Meta's AI glasses in your Expo app. Stream and capture, display UI in JSX, simulated glasses. iOS and Android, one TypeScript API.](.github/assets/banner.png)
+
 # Nosebridge
 
 Expo and React Native bridge for the [Meta Wearables Device Access Toolkit](https://wearables.developer.meta.com/docs/develop/):

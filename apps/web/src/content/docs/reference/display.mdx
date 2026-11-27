@@ -1,0 +1,48 @@
+---
+title: "@nosebridge/display"
+description: API reference for the display capability, its components and hooks.
+sidebar:
+  order: 12
+---
+
+## Functions, hooks and components
+
+| Export | Description |
+| --- | --- |
+| `<WearablesDisplay session enabled? onStateChange? onError? onDisplay?>` | Shows its children on the glasses and keeps them in sync. Renders nothing on the phone. |
+| `addDisplay(session): Display` | Attaches the display to a started session. Throws `SESSION_IDLE` or `CAPABILITY_ALREADY_ACTIVE`. |
+| `useDisplay(session, { enabled? })` | `{ display, state, error }` |
+| `useDisplayContent(display, content)` | `{ error }`. Sends content when it changes. |
+| `useDisplayState(display)` | `DisplayState \| null` |
+| `FlexBox`, `Text`, `Image`, `Icon`, `Button`, `ButtonGroup` | Display components. Props are in the [Display guide](/guides/display/#components). |
+| `ICON_NAMES`, `IconName` | The [display icons](/reference/display-icons/). |
+
+## `Display`
+
+| Member | Description |
+| --- | --- |
+| `state: DisplayState` | `starting`, `started`, `stopping`, `stopped`, `closed` (Android) |
+| `render(content, { force? }): Promise<void>` | Replaces the screen. Identical content isn't sent again unless `force`. |
+| `clear(): Promise<void>` | Empties the screen. |
+| `playVideo(uri): Promise<void>` | Full-screen MP4, `https` only, at most 400 px on a side and 70,000 px in total. |
+| `stopVideo(): Promise<void>` | |
+| `stop()` | Detaches the display from the session. |
+| Events | `onStateChange({ state })`, `onVideoEvent(event)` |
+
+`VideoEvent` is `{ type: 'started' | 'paused' | 'ended' | 'stopped' }` or
+`{ type: 'error', code, message }`. `paused` is Android only.
+
+## Types
+
+| Type | Values |
+| --- | --- |
+| `Direction` | `column`, `row`, `columnReverse`, `rowReverse` |
+| `Alignment` | `start`, `center`, `end`, `stretch` |
+| `TextVariant`, `TextColor` | `heading`, `body`, `meta`; `primary`, `secondary` |
+| `ButtonVariant` | `primary`, `secondary`, `outline` |
+| `IconVariant` | `filled`, `outline` |
+| `ImageSize`, `CornerRadius` | `icon`, `fill`; `none`, `small`, `medium` |
+| `FlexBoxBackground` | `none`, `card` |
+| `ButtonGroupAlignment` | `start`, `center`, `end` |
+| `ImageSource` | `{ uri }` (`https`, `file://`, `data:`) or a `require()`d asset |
+| `DisplayErrorCode` | See [Error codes](/reference/error-codes/#display). |

@@ -10,7 +10,7 @@ Targets DAT **1.1.0** (released 2026-11-20) and **Expo SDK 58** (React Native 0.
 | Package layout | One npm package per DAT module, mirroring Meta's SDK                         |
 | npm scope      | `@nosebridge/*` (fixed versioning across all packages via Changesets)        |
 | Monorepo       | pnpm workspaces + Turborepo                                                  |
-| Docs site      | Nimbus (Cloudflare, Astro-based) in `apps/web`, later                        |
+| Docs site      | Nimbus (Astro) in `apps/web`, static, docs.nosebridge.dev (hosted on Azure)  |
 | Example app    | `apps/example`, exercising every package (Expo Router, native tabs)          |
 | Expo           | SDK 58, New Architecture only                                                |
 | Meta binaries  | Never bundled: Swift package (iOS) and Maven Central (Android) at build time |
@@ -79,7 +79,10 @@ outside the Changesets `fixed` group. Voice invocations live in core, like in DA
      by `stop()`, except Android's `display.stop()`, which now removes the display too.
 7. **1.0**: hardware QA (Ray-Ban Meta, Meta Ray-Ban Display), performance, docs.
 
-Then: `apps/web` (Nimbus docs + landing).
+**Docs site** `apps/web`: Nimbus 0.20.1 (pinned), static output for docs.nosebridge.dev on Azure
+(deploy not set up yet). Monochrome brand (`--nb-brand` #303030 / #D4D4D4) in
+`src/styles/globals.css`; logo in `src/components/logo.ts`. Content in `src/content/docs`: get
+started, guides, experimental, reference, example app. Landing page still to do.
 
 **Example app** ✅ (iOS) `apps/example`: Glasses, Camera, Display, Labs and Simulator tabs on one
 shared session; verified on the iOS simulator with simulated Meta Ray-Ban Display glasses.

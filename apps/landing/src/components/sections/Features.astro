@@ -1,0 +1,133 @@
+---
+import { ChevronRightIcon, FlaskConicalIcon, LayersIcon, PuzzleIcon } from 'lucide-react';
+
+import SectionHeading from '@/components/sections/SectionHeading.astro';
+import type { Dictionary } from '@/i18n';
+
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+const f = t.features;
+
+const models = ['rayBanMeta', 'rayBanMetaOptics', 'oakleyMetaHSTN', 'oakleyMetaVanguard', 'metaRayBanDisplay'];
+
+const small = [
+  { ...f.oneApi, Icon: LayersIcon },
+  { ...f.plugin, Icon: PuzzleIcon },
+  { ...f.experimental, Icon: FlaskConicalIcon },
+];
+
+// `backticks` in a string become inline code.
+const inline = (text: string) =>
+  text
+    .split(/(`[^`]+`)/)
+    .map((part) => (part.startsWith('`') ? { code: true, text: part.slice(1, -1) } : { code: false, text: part }));
+
+const card =
+  'group relative flex flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg hover:shadow-black/[0.04] dark:hover:shadow-black/40';
+---
+
+<section id="features" class="scroll-mt-20 border-t py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <SectionHeading eyebrow={f.eyebrow} title={f.title} subtitle={f.subtitle} />
+
+    <div class="mt-16 grid gap-4 md:grid-cols-3">
+      <!-- 01 Stream and capture -->
+      <article class={card} data-reveal>
+        <div class="relative h-48 border-b bg-muted/50" aria-hidden="true">
+          <div class="absolute inset-6 overflow-hidden rounded-lg bg-gradient-to-br from-neutral-700 via-neutral-800 to-neutral-950">
+            <div class="animate-drift absolute -top-8 -left-8 size-32 rounded-full bg-neutral-400/30 blur-2xl"></div>
+            <span class="absolute top-2.5 left-2.5 size-3 rounded-tl border-t-2 border-l-2 border-white/70"></span>
+            <span class="absolute top-2.5 right-2.5 size-3 rounded-tr border-t-2 border-r-2 border-white/70"></span>
+            <span class="absolute bottom-2.5 left-2.5 size-3 rounded-bl border-b-2 border-l-2 border-white/70"></span>
+            <span class="absolute right-2.5 bottom-2.5 size-3 rounded-br border-r-2 border-b-2 border-white/70"></span>
+            <span class="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/40 px-2 py-0.5 text-[9px] font-semibold tracking-wider text-white uppercase">
+              <span class="animate-live size-1.5 rounded-full bg-white"></span>REC
+            </span>
+            <div class="absolute inset-x-0 bottom-3 flex justify-center gap-1.5 font-mono text-[10px] text-neutral-200">
+              <span class="rounded bg-white/10 px-1.5 py-0.5">capturePhoto()</span>
+              <span class="rounded bg-white/10 px-1.5 py-0.5">record()</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 p-6">
+          <span class="font-mono text-xs text-muted-foreground">01</span>
+          <h3 class="text-lg font-semibold tracking-tight">{f.stream.title}</h3>
+          <p class="text-sm leading-relaxed text-muted-foreground">{f.stream.body}</p>
+        </div>
+      </article>
+
+      <!-- 02 Display UI in JSX -->
+      <article class={card} data-reveal style="--reveal-delay: 80ms">
+        <div class="relative h-48 border-b bg-muted/50" aria-hidden="true">
+          <div class="absolute inset-6 flex flex-col justify-between rounded-lg bg-neutral-950 p-4 text-neutral-50 ring-1 ring-white/10">
+            <div class="flex items-center justify-between text-[10px] text-neutral-400">
+              <span>{f.display.step}</span>
+              <span class="font-mono">{f.display.timer}</span>
+            </div>
+            <p class="text-lg font-semibold tracking-tight">{f.display.instruction}</p>
+            <div class="flex items-center justify-between">
+              <div class="flex gap-1">
+                <span class="h-1 w-5 rounded-full bg-white"></span>
+                <span class="h-1 w-5 rounded-full bg-white"></span>
+                <span class="h-1 w-5 rounded-full bg-white/25"></span>
+                <span class="h-1 w-5 rounded-full bg-white/25"></span>
+                <span class="h-1 w-5 rounded-full bg-white/25"></span>
+              </div>
+              <span class="flex items-center gap-0.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium transition-colors group-hover:bg-white/20">
+                {f.display.next}<ChevronRightIcon className="size-3" />
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 p-6">
+          <span class="font-mono text-xs text-muted-foreground">02</span>
+          <h3 class="text-lg font-semibold tracking-tight">{f.display.title}</h3>
+          <p class="text-sm leading-relaxed text-muted-foreground">{f.display.body}</p>
+        </div>
+      </article>
+
+      <!-- 03 Simulated glasses -->
+      <article class={card} data-reveal style="--reveal-delay: 160ms">
+        <div class="relative flex h-48 flex-wrap content-center justify-center gap-2 border-b bg-muted/50 p-6" aria-hidden="true">
+          {
+            models.map((model, i) => (
+              <span
+                class:list={[
+                  'rounded-md border bg-background px-2 py-1 font-mono text-[11px] shadow-xs transition-colors duration-300',
+                  model === 'metaRayBanDisplay' ? 'border-foreground/30 text-foreground' : 'text-muted-foreground group-hover:text-foreground/80',
+                ]}
+                style={`transition-delay: ${i * 40}ms`}
+              >
+                {model === 'metaRayBanDisplay' && <span class="animate-live mr-1.5 inline-block size-1.5 rounded-full bg-foreground align-middle" />}
+                {model}
+              </span>
+            ))
+          }
+        </div>
+        <div class="flex flex-col gap-2 p-6">
+          <span class="font-mono text-xs text-muted-foreground">03</span>
+          <h3 class="text-lg font-semibold tracking-tight">{f.simulated.title}</h3>
+          <p class="text-sm leading-relaxed text-muted-foreground">{f.simulated.body}</p>
+        </div>
+      </article>
+
+      {
+        small.map(({ title, body, Icon }, i) => (
+          <article class={`${card} gap-3 p-6`} data-reveal style={`--reveal-delay: ${i * 80}ms`}>
+            <span class="flex size-9 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
+              <Icon className="size-4" />
+            </span>
+            <h3 class="mt-1 text-base font-semibold tracking-tight">{title}</h3>
+            <p class="text-sm leading-relaxed text-muted-foreground">
+              {inline(body).map((part) =>
+                part.code ? <code class="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground">{part.text}</code> : part.text,
+              )}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

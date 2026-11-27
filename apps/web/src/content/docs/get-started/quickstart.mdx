@@ -1,0 +1,110 @@
+---
+title: Quickstart
+description: Connect to glasses and show their camera on the phone.
+sidebar:
+  order: 2
+---
+
+This page builds one screen that connects your app to Meta AI, asks for the camera permission and
+shows a live preview from the glasses. It assumes you finished [Installation](/get-started/installation/).
+
+<Steps>
+  <Step title="Initialize the toolkit">
+    Call `Wearables.initialize()` once, as early as possible. On iOS the toolkit is configured at
+    launch and this only reports the result; on Android it asks for the Bluetooth permission and
+    then initializes.
+
+    ```tsx title="app/_layout.tsx"
+    import { Wearables } from '@nosebridge/core';
+    import { Stack } from 'expo-router';
+    import { useEffect } from 'react';
+
+    export default function RootLayout() {
+      useEffect(() => {
+        Wearables.initialize().then((result) => {
+          if (!result.initialized) console.warn(result.errorCode, result.errorMessage);
+        });
+      }, []);
+      return <Stack />;
+    }
+    ```
+
+    The hooks work before it resolves: they report empty values until the toolkit is ready.
+  </Step>
+  <Step title="Connect to Meta AI">
+    Your app talks to the glasses through the Meta AI app, so it registers there first.
+    `Wearables.startRegistration()` opens Meta AI, the user approves, and Meta AI opens your app
+    again through its URL scheme. `useRegistrationState()` follows along.
+
+    ```tsx
+    import { useRegistrationState, Wearables } from '@nosebridge/core';
+    import { Button } from 'react-native';
+
+    function ConnectButton() {
+      const registration = useRegistrationState();
+      if (registration === 'registered') return null;
+      return (
+        <Button
+          title="Connect glasses"
+          disabled={registration !== 'available'}
+          onPress={() => Wearables.startRegistration()}
+        />
+      );
+    }
+    ```
+  </Step>
+  <Step title="Ask for the camera permission">
+    Glasses permissions are granted per app in Meta AI, not in the phone's settings.
+    `checkPermissionStatus` reads one silently; `requestPermission` opens Meta AI and resolves with
+    the answer.
+
+    ```tsx
+    const status = await Wearables.checkPermissionStatus('camera');
+    if (status !== 'granted') await Wearables.requestPermission('camera');
+    ```
+  </Step>
+  <Step title="Open a session and stream">
+    A device session is the connection to one pair of glasses. `useDeviceSession` opens one and
+    closes it on unmount; `useCamera` attaches the camera once the session has started, and
+    `WearablesCameraView` draws the frames natively.
+
+    ```tsx title="app/index.tsx"
+    import { useCamera, WearablesCameraView } from '@nosebridge/camera';
+    import { useDeviceSession, useRegistrationState } from '@nosebridge/core';
+    import { Text, View } from 'react-native';
+
+    export default function GlassesScreen() {
+      const registration = useRegistrationState();
+      const { session, state, error } = useDeviceSession({
+        enabled: registration === 'registered',
+      });
+      const { stream, streamState } = useCamera(session, { resolution: 'medium', frameRate: 24 });
+
+      return (
+        <View style={{ flex: 1 }}>
+          <ConnectButton />
+          <Text>
+            Session: {state ?? 'none'} · Stream: {streamState ?? 'none'}
+            {error ? ` · ${error.code}` : ''}
+          </Text>
+          <WearablesCameraView stream={stream} style={{ flex: 1 }} resizeMode="cover" />
+        </View>
+      );
+    }
+    ```
+  </Step>
+</Steps>
+
+Run the app, tap **Connect glasses**, approve in Meta AI and allow the camera. The preview starts
+once the stream reaches `streaming`.
+
+<Aside type="tip" title="No glasses at hand?">
+  Turn on [simulated glasses](/guides/simulated-glasses/) and the same code streams a video file or
+  the phone's camera, on a device or a simulator.
+</Aside>
+
+## Next
+
+- [How Nosebridge works](/get-started/concepts/): registration, sessions and capabilities.
+- [Camera](/guides/camera/): photos, recording and stream settings.
+- [Display](/guides/display/): interfaces on Meta Ray-Ban Display glasses.

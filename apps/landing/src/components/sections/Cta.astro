@@ -1,0 +1,37 @@
+---
+import { ArrowRightIcon } from 'lucide-react';
+
+import Logo from '@/components/Logo.astro';
+import { buttonVariants } from '@/components/ui/button';
+import type { Dictionary } from '@/i18n';
+import { docs, site } from '@/lib/site';
+
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+---
+
+<section class="px-4 pb-24 sm:px-6 sm:pb-32">
+  <div
+    class="relative mx-auto max-w-6xl overflow-hidden rounded-2xl border bg-card px-6 py-16 text-center sm:px-12 sm:py-20"
+    data-reveal
+  >
+    <div aria-hidden="true" class="bg-grid pointer-events-none absolute inset-0"></div>
+    <!-- The logo's mark, oversized and faint, in the corner. -->
+    <div aria-hidden="true" class="pointer-events-none absolute -right-10 -bottom-16 text-foreground/[0.04]">
+      <Logo markOnly class="h-80 w-auto" />
+    </div>
+    <div class="relative mx-auto flex max-w-2xl flex-col items-center gap-5">
+      <h2 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{t.cta.title}</h2>
+      <p class="text-base text-pretty text-muted-foreground sm:text-lg">{t.cta.subtitle}</p>
+      <div class="mt-2 flex flex-wrap justify-center gap-3">
+        <a href={docs('/')} class={buttonVariants({ size: 'lg', className: 'group' })}>
+            {t.cta.primary}
+            <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
+          </a>
+        <a href={site.github} target="_blank" rel="noopener" class={buttonVariants({ variant: 'outline', size: 'lg' })}>{t.cta.secondary}</a>
+      </div>
+    </div>
+  </div>
+</section>

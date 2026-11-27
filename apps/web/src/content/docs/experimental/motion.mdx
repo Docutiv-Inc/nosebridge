@@ -1,0 +1,91 @@
+---
+title: Motion
+description: Read the glasses' accelerometer, gyroscope, magnetometer and head orientation.
+sidebar:
+  order: 2
+---
+
+<Render file="experimental" />
+
+`@nosebridge/motion` streams the glasses' motion sensors: where the wearer's head points and how it
+moves.
+
+```sh
+npx expo install @nosebridge/motion
+```
+
+## Read samples
+
+`useMotion` attaches the sensors to a started session and starts them. `useMotionSample` returns the
+latest reading:
+
+```tsx
+import { toEulerAngles, useMotion, useMotionSample } from '@nosebridge/motion';
+
+function HeadDirection({ session }: { session: DeviceSession | null }) {
+  const { motion, state } = useMotion(session, { samplingRate: 10 });
+  const sample = useMotionSample(motion);
+  const angles = sample?.orientation ? toEulerAngles(sample.orientation) : null;
+  return <Text>{angles ? `yaw ${angles.yaw.toFixed(0)}° pitch ${angles.pitch.toFixed(0)}°` : state}</Text>;
+}
+```
+
+`useMotionSample` re-renders on every sample. At high rates, or to process samples without
+rendering, use `useMotionSamples(motion, listener)` instead.
+
+## A sample
+
+| Field | Unit |
+| --- | --- |
+| `timestamp` | Milliseconds on the device's monotonic clock |
+| `accelerometer` | m/s², gravity included |
+| `gyroscope` | rad/s |
+| `magnetometer` | µT. Not available on Ray-Ban Meta. |
+| `orientation` | Quaternion `{ x, y, z, w }` |
+| `source` | `glasses`, `neuralBand` or `unknown` |
+
+A sensor is `null` when the glasses didn't report it. `toEulerAngles(orientation)` converts the
+quaternion to `yaw`, `pitch` and `roll` in degrees, with z as the vertical axis.
+
+## Options
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `samplingRate` | `5`, `10`, `15`, `24`, `30`, `60` samples a second | `10` |
+| `autoStart` | Start as soon as it's attached | `true` |
+| `enabled` | Attach only while `true` | `true` |
+
+Lower rates save battery; 24 matches the camera's frame rate. The state is `stopped`, `starting`,
+`started`, `stopping`, or `paused` (Android).
+
+## Without hooks
+
+```ts
+import { addMotion } from '@nosebridge/motion';
+
+const motion = addMotion(session, { samplingRate: 30 }); // attached stopped
+motion.addListener('onSample', (sample) => console.log(sample.orientation));
+motion.start();
+// later
+motion.stop();     // can start again
+motion.remove();   // detach, so addMotion works again
+motion.release();
+```
+
+## Simulate
+
+Simulated glasses replay motion feeds. `mockMotion` has ready-made ones:
+
+```ts
+import { mockMotion } from '@nosebridge/mock-device';
+
+glasses.setMotionFeed(mockMotion.nod(), true);        // nodding, looped on Android
+glasses.setMotionFeed(mockMotion.lookAround(60), false);
+glasses.setMotionFeedFile(csvUri);                    // a recording
+```
+
+A feed plays from the next time the app starts motion. iOS plays it once and keeps the last sample,
+so ask for as many seconds as you need. The CSV columns are `timestampNs, accelX, accelY, accelZ,
+gyroX, gyroY, gyroZ, magX, magY, magZ, orientationW, orientationX, orientationY, orientationZ`.
+
+Error codes: `SENSOR_UNAVAILABLE`, `CAPABILITY_CLOSED`, `DEVICE_DISCONNECTED`.

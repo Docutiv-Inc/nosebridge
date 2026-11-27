@@ -1,0 +1,90 @@
+---
+title: "@nosebridge/core"
+description: API reference for Wearables, sessions, devices, hooks and voice invocations.
+sidebar:
+  order: 10
+---
+
+## `Wearables`
+
+| Member | Description |
+| --- | --- |
+| `initialize(): Promise<InitializationResult>` | Initializes the toolkit. Safe to call more than once. Resolves `{ initialized, errorCode, errorMessage }`. |
+| `isInitialized(): boolean` | |
+| `isDevMode(): boolean \| null` | Whether Meta AI registered the app in Developer Mode. Android; `null` on iOS. |
+| `reset(): void` | Tears the toolkit down: sessions stop, simulated glasses are removed. Call `initialize()` again after. For tests. |
+| `getRegistrationState(): RegistrationState` | |
+| `startRegistration(): Promise<void>` | Opens Meta AI to connect the app. |
+| `startUnregistration(): Promise<void>` | Opens Meta AI to disconnect the app. Stops every session. |
+| `handleUrl(url): Promise<boolean>` | Forwards a URL to the toolkit. Only needed if your app intercepts URLs itself. |
+| `checkPermissionStatus(permission): Promise<PermissionStatus>` | Reads a glasses permission silently. |
+| `requestPermission(permission): Promise<PermissionStatus>` | Asks the user in Meta AI. |
+| `getDevices(): Device[]` | Every linked device. |
+| `getDevice(id): Device \| null` | |
+| `getActiveDeviceId(selector?): DeviceId \| null` | The device a selector would pick now. |
+| `createSession(selector?): DeviceSession` | Creates a session. Throws `NOT_REGISTERED` before registration. Defaults to `{ type: 'auto' }`. |
+| `openFirmwareUpdate(): Promise<void>` | Opens Meta AI's firmware update screen. |
+| `openDATGlassesAppUpdate(): Promise<void>` | Opens Meta AI to update the app's companion on the glasses. |
+| `addRegistrationStateListener(listener)` | `(state: RegistrationState) => void` |
+| `addRegistrationErrorListener(listener)` | `(error: NosebridgeErrorEvent) => void`. Android. |
+| `addDevicesListener(listener)` | `(devices: Device[]) => void` |
+| `addRegistrationRequestListener(listener)` | `(request: RegistrationRequestHandle) => void`. Answer with `request.continue()` or `request.cancel({ returnToMetaAI? })`. |
+
+Listener methods return an `EventSubscription`; call `remove()` to stop listening.
+
+## `DeviceSession`
+
+| Member | Description |
+| --- | --- |
+| `deviceId: DeviceId \| null` | The glasses, once picked. |
+| `device: Device \| null` | Live snapshot of its glasses. |
+| `state: DeviceSessionState` | `idle`, `starting`, `started`, `paused`, `stopping`, `stopped` |
+| `start()` | Starts connecting. Returns immediately. |
+| `pause()`, `resume()` | No-ops outside `started` and `paused`. |
+| `stop()` | Stops the session and every capability. Final. |
+| `release()` | Frees the native object. |
+| Events | `onStateChange({ state })`, `onError({ code, message })` |
+
+## Hooks
+
+| Hook | Returns |
+| --- | --- |
+| `useRegistrationState()` | `RegistrationState` |
+| `useDevices()` | `Device[]` |
+| `useDevice(deviceId)` | `Device \| null` |
+| `useDeviceSession({ selector?, enabled?, autoStart? })` | `{ session, state, error }`. Creates, starts, stops and releases a session. |
+| `useDeviceSessionState(session)` | `DeviceSessionState \| null` |
+| `useVoiceInvocations(onInvocation, { enabled?, selector? })` | `{ state, error }`. Experimental. |
+
+## Voice invocations
+
+Experimental. See [Voice invocations](/experimental/voice-invocations/).
+
+| Export | Description |
+| --- | --- |
+| `startVoiceInvocations(selector?): VoiceInvocationsStream` | Starts listening. The stream has `state`, `addInvocationListener`, `addStateListener`, `addErrorListener` and `stop()`. |
+| `isVoiceInvocationLaunch(): boolean \| null` | Whether a voice invocation opened the app. Android; `null` on iOS. |
+| `VoiceInvocation` | `{ type: 'launchApp', deviceId, sendSuccess(output?), sendFailure(output?) }` |
+
+## Errors
+
+| Export | Description |
+| --- | --- |
+| `isNosebridgeError(error, code?)` | Narrows a thrown value to `NosebridgeError` (`Error` with `code`), optionally with a given code. |
+| `NosebridgeErrorCode` | Every core [error code](/reference/error-codes/). |
+| `NosebridgeErrorEvent` | `{ code, message }`, as delivered by `onError` and the hooks. |
+
+## Types
+
+| Type | Values |
+| --- | --- |
+| `RegistrationState` | `unavailable`, `available`, `registering`, `registered`, `unregistering` |
+| `Permission` | `camera`, `microphone` |
+| `PermissionStatus` | `granted`, `denied` |
+| `DeviceSelector` | `{ type: 'auto', requireDisplay? }`, `{ type: 'specific', deviceId }` |
+| `Device` | See [Devices](/guides/devices-and-sessions/#devices). |
+| `DeviceType` | `rayBanMeta`, `rayBanMetaOptics`, `oakleyMetaHSTN`, `oakleyMetaVanguard`, `metaGlasses`, `metaRayBanDisplay`, `unknown` |
+| `LinkState` | `disconnected`, `connecting`, `connected` |
+| `Compatibility` | `undefined`, `compatible`, `deviceUpdateRequired`, `sdkUpdateRequired` |
+| `ChargingState`, `DonState`, `HingeState` | `charging`/`notCharging`; `donned`/`doffed`; `open`/`closed`; each also `unknown` |
+| `ThermalLevel` | `unknown`, `none`, `light`, `moderate`, `severe`, `critical`, `emergency`, `shutdown` |

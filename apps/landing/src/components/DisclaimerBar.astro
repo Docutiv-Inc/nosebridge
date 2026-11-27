@@ -1,0 +1,23 @@
+---
+import type { Dictionary } from '@/i18n';
+import { site } from '@/lib/site';
+
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+---
+
+<div class="border-b bg-muted/60 text-muted-foreground">
+  <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-2 text-center text-xs">
+    <span>{t.disclaimer.text}</span>
+    <a
+      href={site.metaTerms}
+      target="_blank"
+      rel="noopener"
+      class="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+    >
+      {t.disclaimer.link}
+    </a>
+  </p>
+</div>

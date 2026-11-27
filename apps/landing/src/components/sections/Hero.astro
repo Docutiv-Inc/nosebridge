@@ -1,0 +1,82 @@
+---
+import { ArrowRightIcon } from 'lucide-react';
+
+import CodeBlockBare from '@/components/sections/CodeBare.astro';
+import HeroShowcase from '@/components/HeroShowcase';
+import InstallCommand from '@/components/InstallCommand';
+import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import type { Dictionary } from '@/i18n';
+import { docs, installCommand, site } from '@/lib/site';
+import { cameraSnippet, displaySnippet, simulatedLog, simulatedSnippet } from '@/lib/snippets';
+
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+---
+
+<section class="relative overflow-hidden">
+  <div aria-hidden="true" class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute top-[-12rem] left-1/2 -z-10 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-foreground/[0.04] blur-3xl"
+  >
+  </div>
+
+  <div class="mx-auto grid max-w-6xl items-center gap-14 px-4 pt-14 pb-24 sm:px-6 sm:pt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:pt-24 lg:pb-32">
+    <div class="flex flex-col items-start gap-6">
+      <Badge variant="outline" className="animate-enter gap-2 rounded-full bg-background/60 px-3 py-1 font-normal text-muted-foreground backdrop-blur">
+        <span class="animate-live size-1.5 rounded-full bg-foreground"></span>
+        {t.hero.badge}
+      </Badge>
+
+      <h1 class="animate-enter text-[2.6rem] leading-[1.05] font-semibold tracking-tighter text-balance sm:text-6xl lg:text-[4.1rem]" style="--enter-delay: 80ms">
+        <span class="block">{t.hero.titleLine1}</span>
+        <span class="block text-muted-foreground">{t.hero.titleLine2}</span>
+      </h1>
+
+      <p class="animate-enter max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg" style="--enter-delay: 160ms">
+        {t.hero.subtitle}
+      </p>
+
+      <div class="animate-enter flex flex-wrap items-center gap-3" style="--enter-delay: 240ms">
+        <a href={docs('/get-started/quickstart/')} class={buttonVariants({ size: 'lg', className: 'group' })}>
+            {t.hero.primaryCta}
+            <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
+          </a>
+        <a href={site.github} target="_blank" rel="noopener" class={buttonVariants({ variant: 'outline', size: 'lg' })}>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
+              <path
+                d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"
+              ></path>
+            </svg>
+            {t.hero.secondaryCta}
+          </a>
+      </div>
+
+      <div class="animate-enter w-full" style="--enter-delay: 320ms">
+        <InstallCommand
+          client:visible
+          command={installCommand}
+          label={t.hero.installLabel}
+          copyLabel={t.copy.copy}
+          copiedLabel={t.copy.copied}
+        />
+      </div>
+    </div>
+
+    <div class="animate-enter lg:pl-6" style="--enter-delay: 200ms">
+      <HeroShowcase
+        client:load
+        labels={t.hero.showcase}
+        files={{ display: 'Counter.tsx', camera: 'GlassesPreview.tsx', simulated: 'dev-setup.ts' }}
+        log={simulatedLog}
+      >
+        <CodeBlockBare slot="display" code={displaySnippet} lang="tsx" />
+        <CodeBlockBare slot="camera" code={cameraSnippet} lang="tsx" />
+        <CodeBlockBare slot="simulated" code={simulatedSnippet} lang="ts" />
+      </HeroShowcase>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,29 @@
+---
+/* The wordmark, inline so it takes the text colour in light and dark. */
+import { logo, logoViewBox } from '@/lib/logo';
+
+interface Props {
+  class?: string;
+  /** Only the mark, without the "nosebridge" lettering. */
+  markOnly?: boolean;
+}
+const { class: cls = 'h-5 w-auto', markOnly = false } = Astro.props;
+const paths = markOnly ? logo.paths.slice(0, 1) : logo.paths;
+// The mark sits in the first ~82 units of the drawing.
+const viewBox = markOnly ? `0 ${logo.y} 82 ${logo.height}` : logoViewBox;
+const ratio = markOnly ? `82 / ${logo.height}` : `${logo.width} / ${logo.height}`;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={viewBox}
+  class={cls}
+  style={`aspect-ratio: ${ratio}`}
+  aria-hidden="true"
+>
+  {
+    paths.map(({ d, strokeWidth }) => (
+      <path d={d} fill="currentColor" stroke={strokeWidth ? 'currentColor' : undefined} stroke-width={strokeWidth} />
+    ))
+  }
+</svg>

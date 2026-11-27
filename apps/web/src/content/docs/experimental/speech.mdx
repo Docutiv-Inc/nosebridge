@@ -1,0 +1,87 @@
+---
+title: Speech
+description: Recognize what the wearer says, with the glasses' microphones and on-device recognition.
+sidebar:
+  order: 3
+---
+
+<Render file="experimental" />
+
+`@nosebridge/speech` turns what the wearer says into text, on the glasses.
+
+```sh
+npx expo install @nosebridge/speech
+```
+
+## Listen
+
+Speech needs the glasses' `microphone` [permission](/guides/permissions/):
+`Wearables.requestPermission('microphone')`.
+
+`useSpeech` attaches recognition to a started session, stopped. Call `speech.start()` when you want
+to listen; `useTranscript` collects what was said:
+
+```tsx
+import { useSpeech, useTranscript } from '@nosebridge/speech';
+
+function Dictation({ session }: { session: DeviceSession | null }) {
+  const { speech, state, locale, error } = useSpeech(session);
+  const { final, partial } = useTranscript(speech);
+  const listening = state === 'started' || state === 'starting';
+
+  return (
+    <View>
+      <Button
+        title={listening ? 'Stop' : 'Listen'}
+        disabled={!speech}
+        onPress={() => (listening ? speech?.stop() : speech?.start())}
+      />
+      {final.map((result, i) => (
+        <Text key={i}>{result.text}</Text>
+      ))}
+      {partial && <Text style={{ opacity: 0.6 }}>{partial.text}</Text>}
+    </View>
+  );
+}
+```
+
+- `final` holds the finished phrases, oldest first. `partial` is the phrase being said, replaced by
+  each new result, or `null`.
+- `locale` is the glasses' language, such as `en_US`, once the first `start()` answered.
+- The state is `starting`, `started`, `stopping` or `stopped`. Transcriptions arrive while it's
+  `started`; you can start it again after it stops.
+
+To handle each result yourself, use `useTranscriptionListener(speech, listener)`. A result has
+`text`, `isFinal`, and `confidence` from 0 to 1, or -1 when the glasses don't say.
+
+## Without hooks
+
+```ts
+import { addSpeech } from '@nosebridge/speech';
+
+const speech = addSpeech(session);
+speech.addListener('onTranscription', ({ text, isFinal }) => console.log(text, isFinal));
+speech.addListener('onLocaleChange', ({ locale }) => console.log(locale));
+speech.start();
+// later
+speech.stop();
+speech.remove();   // detach, so addSpeech works again
+speech.release();
+```
+
+## Simulate
+
+By default, simulated glasses deliver only what you inject:
+
+```ts
+glasses.simulateTranscription('set a timer', false, 0.6);
+glasses.simulateTranscription('set a timer for ten minutes', true, 0.92);
+glasses.simulateSpeechCompletion();
+```
+
+`glasses.setSpeechSource('liveDeviceAsr')` transcribes the phone's microphone instead, from the next
+`speech.start()`. `setSpeechLocale('fr_FR')` changes the reported locale, and
+`simulateSpeechError(code, message)` ends recognition with an error.
+
+Error codes: `DEVICE_DISCONNECTED`, `INVALID_STATE`, `SPEECH_UNAVAILABLE`, `ALREADY_LISTENING`,
+`SPEECH_START_FAILED`, `INTERNAL_ERROR`.

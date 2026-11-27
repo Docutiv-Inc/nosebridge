@@ -1,0 +1,111 @@
+---
+title: Installation
+description: Add Nosebridge and its config plugin to an Expo app.
+sidebar:
+  order: 1
+---
+
+Nosebridge is a set of Expo modules with native code, so it runs in a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/), not in Expo Go.
+
+## Requirements
+
+| | Minimum |
+| --- | --- |
+| Expo | SDK 58, New Architecture |
+| iOS | 17.2, built with Xcode 26.4 or later |
+| Android | 10 (API 29) |
+| Glasses | Paired in the Meta AI app with Developer Mode on, or [simulated glasses](/guides/simulated-glasses/) |
+
+The config plugin raises the iOS deployment target and the Android `minSdkVersion` to these
+minimums if your app sets lower ones.
+
+## Install
+
+<Steps>
+  <Step title="Add the packages">
+    Install core and the capabilities you need:
+
+    ```sh
+    npx expo install @nosebridge/core @nosebridge/camera
+    ```
+
+    Add `@nosebridge/display` for Meta Ray-Ban Display glasses, and `@nosebridge/mock-device` to
+    develop with simulated glasses.
+  </Step>
+  <Step title="Add the config plugins">
+    Meta AI opens your app through a URL scheme when it finishes registration or a permission
+    request, so set `scheme`. Then add the plugins:
+
+    ```json title="app.json"
+    {
+      "expo": {
+        "scheme": "myapp",
+        "plugins": ["@nosebridge/core", "@nosebridge/camera"]
+      }
+    }
+    ```
+
+    `@nosebridge/core` is required. `@nosebridge/camera` adds the Wi-Fi entries the camera stream
+    needs on iOS. Other packages have no plugin.
+  </Step>
+  <Step title="Build the app">
+    ```sh
+    npx expo prebuild
+    npx expo run:ios      # or: npx expo run:android
+    ```
+
+    The first iOS build downloads the toolkit as a Swift package; Android gets it from Maven
+    Central.
+  </Step>
+</Steps>
+
+## Developer Mode and app IDs
+
+During development, the plugin uses app ID `0` and client token `0`. Meta AI accepts them when
+**Developer Mode** is on:
+
+1. In the Meta AI app, open the **Devices** tab, select your glasses and tap the gear icon.
+2. Go to **App Info** and tap the app version number five times to show the Developer Mode toggle.
+3. Turn it on and confirm.
+
+In Developer Mode, only one third-party app stays registered at a time: registering another app
+unregisters the previous one. Meta's
+[getting started guide](https://wearables.developer.meta.com/docs/develop/dat/getting-started-toolkit/)
+has the details.
+
+To ship to people without Developer Mode, register your app in the
+[Wearables Developer Center](https://wearables.developer.meta.com/) and pass its credentials:
+
+```json title="app.json"
+{
+  "expo": {
+    "plugins": [
+      [
+        "@nosebridge/core",
+        {
+          "metaAppId": "1234567890",
+          "clientToken": "AR|1234567890|abcdef"
+        }
+      ],
+      "@nosebridge/camera"
+    ]
+  }
+}
+```
+
+Every plugin option is listed in [Config plugin](/reference/config-plugin/).
+
+## What the plugin changes
+
+- **iOS:** the `MWDAT` entry in Info.plist (URL scheme, app ID, client token, team ID), your URL
+  scheme, Bluetooth background modes and usage description, and a build phase that embeds Meta's
+  frameworks in the app. The camera plugin adds the Local Network usage description, Bonjour
+  service and the Wi-Fi entitlements: the phone joins a Wi-Fi network the glasses host to stream
+  video.
+- **Android:** the Bluetooth and internet permissions, the app ID and client token as manifest
+  metadata, and an intent filter for your URL scheme.
+
+## Next
+
+Follow the [quickstart](/get-started/quickstart/) to connect glasses and show their camera.
