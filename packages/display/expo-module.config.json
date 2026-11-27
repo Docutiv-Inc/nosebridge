@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["NosebridgeDisplayModule"]
+  },
+  "android": {
+    "modules": ["dev.nosebridge.display.NosebridgeDisplayModule"]
+  }
+}

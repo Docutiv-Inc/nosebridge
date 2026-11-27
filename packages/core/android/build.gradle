@@ -1,0 +1,31 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+def packageJson = new groovy.json.JsonSlurper().parseText(file('../package.json').text)
+
+group = 'dev.nosebridge.core'
+version = packageJson.version
+
+// Meta's SDK comes from Maven Central; override the version per app with
+// `nosebridge.datVersion` in android/gradle.properties (written by the config plugin).
+def datVersion = rootProject.findProperty('nosebridge.datVersion') ?: packageJson.nosebridge.dat.android
+ext.nosebridgeDatVersion = datVersion
+
+android {
+  namespace 'dev.nosebridge.core'
+  defaultConfig {
+    minSdkVersion 29
+    versionCode 1
+    versionName packageJson.version
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  // `api` so the other @nosebridge/* modules compile against the same DAT types.
+  api "com.meta.wearable:mwdat-core:${datVersion}"
+}

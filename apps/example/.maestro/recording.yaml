@@ -1,0 +1,23 @@
+# Records the stream to an MP4 (natively; JS only starts and stops it) and plays it back.
+appId: dev.nosebridge.example
+name: Camera records a video
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Connected"
+    timeout: 60000
+- tapOn: "Camera"
+- extendedWaitUntil:
+    visible: "Live"
+    timeout: 30000
+- tapOn: "Record"
+- extendedWaitUntil:
+    visible: "REC 0:0[3-9]"
+    timeout: 15000
+- tapOn: "Stop"
+- scrollUntilVisible:
+    element: "Open video"
+    timeout: 30000
+- tapOn: "Open video"
+- assertVisible: "Recording"

@@ -1,0 +1,77 @@
+{
+  "name": "@nosebridge/speech",
+  "version": "0.0.0",
+  "description": "On-device speech recognition on Meta AI glasses in Expo and React Native (experimental).",
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "build",
+    "src",
+    "!src/**/__tests__",
+    "ios",
+    "android/build.gradle",
+    "android/src/main",
+    "expo-module.config.json"
+  ],
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "react-native": "./src/index.ts",
+      "default": "./build/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest --passWithNoTests"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "meta",
+    "wearables",
+    "ray-ban",
+    "smart-glasses",
+    "dat",
+    "speech",
+    "transcription",
+    "asr",
+    "voice"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/artem-simutin/nosebridge.git",
+    "directory": "packages/speech"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@types/jest": "catalog:",
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "jest": "catalog:",
+    "jest-expo": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:",
+    "@nosebridge/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@nosebridge/core": "workspace:^",
+    "expo": ">=58.0.0",
+    "react": "*",
+    "react-native": "*"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "roots": [
+      "<rootDir>/src"
+    ]
+  }
+}

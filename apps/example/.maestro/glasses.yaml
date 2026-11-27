@@ -1,0 +1,14 @@
+# On a simulator the example app starts with simulated Meta Ray-Ban Display glasses
+# (see src/simulator/SimulatorProvider.tsx), registered and with every permission granted.
+appId: dev.nosebridge.example
+name: Simulated glasses connect on launch
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Connected"
+    timeout: 30000
+- assertVisible: "Simulated Meta Ray-Ban Display.*"
+- assertVisible: "Worn"
+- assertVisible: "Open"
+- assertVisible: "Active"

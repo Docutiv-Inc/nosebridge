@@ -1,0 +1,86 @@
+{
+  "name": "@nosebridge/camera",
+  "version": "0.0.0",
+  "description": "Camera streaming, photo capture and a native video preview for Meta AI glasses, for Expo and React Native.",
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "build",
+    "src",
+    "!src/**/__tests__",
+    "ios",
+    "android/build.gradle",
+    "android/src/main",
+    "app.plugin.js",
+    "expo-module.config.json"
+  ],
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "react-native": "./src/index.ts",
+      "default": "./build/index.js"
+    },
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest --passWithNoTests",
+    "test:native": "sh native-tests/recorder/run.sh"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "meta",
+    "wearables",
+    "ray-ban",
+    "smart-glasses",
+    "dat",
+    "camera",
+    "video",
+    "streaming"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/artem-simutin/nosebridge.git",
+    "directory": "packages/camera"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@types/jest": "catalog:",
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "jest": "catalog:",
+    "jest-expo": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:",
+    "@nosebridge/core": "workspace:*",
+    "react-native-worklets": "0.14.0"
+  },
+  "peerDependencies": {
+    "@nosebridge/core": "workspace:^",
+    "expo": ">=58.0.0",
+    "react": "*",
+    "react-native": "*",
+    "react-native-worklets": ">=0.13.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-worklets": {
+      "optional": true
+    }
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "roots": [
+      "<rootDir>/src"
+    ]
+  }
+}

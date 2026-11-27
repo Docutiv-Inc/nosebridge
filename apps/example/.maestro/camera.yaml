@@ -1,0 +1,23 @@
+# The simulated camera streams the bundled clip; photos return the bundled picture. A frame
+# processor (src/camera/useBrightness.ts) measures the light in the stream.
+appId: dev.nosebridge.example
+name: Camera streams, measures the light and takes a photo
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Connected"
+    timeout: 60000
+- tapOn: "Camera"
+- extendedWaitUntil:
+    visible: "Live"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Light \\d+%"
+    timeout: 15000
+- tapOn: "Take photo"
+- scrollUntilVisible:
+    element: "Open photo"
+    timeout: 30000
+- tapOn: "Open photo"
+- assertVisible: "Photo"

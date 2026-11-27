@@ -1,0 +1,43 @@
+# Full-quality photos come from camera.photo (experimental), separate from the stream. The
+# simulator panel can make the next one fail.
+appId: dev.nosebridge.example
+name: Full-quality photos, including a failed one
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Connected"
+    timeout: 60000
+
+# A failure first: the panel arms it for the next capture.
+- tapOn: "Simulator"
+- scrollUntilVisible:
+    element:
+      id: "mock-panel-photo-failure"
+- tapOn:
+    id: "mock-panel-photo-failure"
+# Back to the top, so the only "Camera" on screen is the tab (the panel has a Camera permission).
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+
+- tapOn: "Camera"
+- scrollUntilVisible:
+    element: "Full quality"
+- tapOn: "Full quality"
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+- tapOn: "Take photo"
+- extendedWaitUntil:
+    visible: "The photo didn’t work"
+    timeout: 30000
+
+# The next one works.
+- tapOn: "Take photo"
+- scrollUntilVisible:
+    element: "Open photo"
+    timeout: 60000

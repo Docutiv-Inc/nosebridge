@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Nosebridge",
+    "slug": "nosebridge-example",
+    "scheme": "nosebridge-example",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "dev.nosebridge.example",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Simulated glasses can stream your phone's camera while you develop without hardware."
+      }
+    },
+    "android": {
+      "package": "dev.nosebridge.example",
+      "adaptiveIcon": {
+        "backgroundImage": "./assets/android-icon-background.png",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["android.permission.CAMERA"],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "backgroundColor": "#12142E"
+        }
+      ],
+      ["@nosebridge/core", { "analyticsOptOut": true }],
+      "@nosebridge/camera"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

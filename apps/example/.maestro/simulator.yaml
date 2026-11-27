@@ -1,0 +1,23 @@
+# Changes made in <MockDevicePanel> reach the app through the SDK, like real hardware would.
+appId: dev.nosebridge.example
+name: Simulated hardware changes show up in the app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Connected"
+    timeout: 30000
+- tapOn: "Simulator"
+- scrollUntilVisible:
+    element:
+      id: "mock-panel-battery-20"
+- tapOn:
+    id: "mock-panel-worn"
+- tapOn:
+    id: "mock-panel-battery-20"
+- assertVisible:
+    id: "mock-panel-status"
+    text: "Connected · 20% · Not worn"
+- tapOn: "Glasses"
+- assertVisible: "Not worn"
+- assertVisible: "20%"

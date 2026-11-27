@@ -1,0 +1,29 @@
+node_modules/
+.turbo/
+build/
+dist/
+*.tsbuildinfo
+*.tgz
+.DS_Store
+.env
+.env.*
+!.env.example
+coverage/
+
+# Expo / native
+.expo/
+apps/example/ios/
+apps/example/android/
+**/android/.gradle/
+**/android/build/
+**/android/.cxx/
+*.xcuserstate
+xcuserdata/
+DerivedData/
+Pods/
+
+# Astro / Nimbus
+.astro/
+
+# Local copy of Meta's API reference (pnpm sdk-reference)
+.sdk-reference/

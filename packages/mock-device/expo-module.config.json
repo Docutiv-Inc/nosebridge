@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["NosebridgeMockDeviceModule"]
+  },
+  "android": {
+    "modules": ["dev.nosebridge.mockdevice.NosebridgeMockDeviceModule"]
+  }
+}

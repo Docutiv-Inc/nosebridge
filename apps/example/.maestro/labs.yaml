@@ -1,0 +1,90 @@
+# The experimental capabilities on the Labs tab, driven from <MockDevicePanel>: inputs, motion,
+# speech and "Hey Meta".
+appId: dev.nosebridge.example
+name: Inputs, motion, speech and Hey Meta with simulated glasses
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Connected"
+    timeout: 30000
+
+# The simulated glasses play a motion feed from the moment the app starts motion, so pick it first.
+- tapOn: "Simulator"
+- scrollUntilVisible:
+    element:
+      id: "mock-panel-motion-nod"
+- tapOn:
+    id: "mock-panel-motion-nod"
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+
+# Turn everything on.
+- tapOn: "Labs"
+- tapOn:
+    id: "labs-inputs-switch"
+- tapOn:
+    id: "labs-motion-switch"
+- scrollUntilVisible:
+    element: "Tilt"
+- scrollUntilVisible:
+    element:
+      id: "labs-speech-switch"
+- tapOn:
+    id: "labs-speech-switch"
+# The button's label includes its icon ("microphone, Listen").
+- tapOn: ".*Listen"
+- extendedWaitUntil:
+    visible: "Say something"
+    timeout: 15000
+
+# Act on the simulated glasses.
+- tapOn: "Simulator"
+- scrollUntilVisible:
+    element:
+      id: "mock-panel-nav-up"
+- tapOn:
+    id: "mock-panel-nav-up"
+- scrollUntilVisible:
+    element:
+      id: "mock-panel-capture-hold"
+- tapOn:
+    id: "mock-panel-capture-hold"
+- scrollUntilVisible:
+    element:
+      id: "mock-panel-speech-final"
+- tapOn:
+    id: "mock-panel-speech-final"
+- scrollUntilVisible:
+    element:
+      id: "mock-panel-voice-launch"
+- tapOn:
+    id: "mock-panel-voice-launch"
+- assertVisible:
+    id: "mock-panel-voice-status"
+    text: "Sent"
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+
+# Everything arrived. Labs kept its scroll position, so go back to its top first.
+- tapOn: "Labs"
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+- assertVisible: "Navigate up"
+- assertVisible: "Capture held"
+- scrollUntilVisible:
+    element: "What am I looking at?"
+- scrollUntilVisible:
+    element: ".*Answered"

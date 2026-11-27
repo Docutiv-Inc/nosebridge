@@ -1,0 +1,33 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+def packageJson = new groovy.json.JsonSlurper().parseText(file('../package.json').text)
+def coreProject = project(':nosebridge-core')
+def corePackageJson = new groovy.json.JsonSlurper().parseText(new File(coreProject.projectDir, '../package.json').text)
+def datVersion = rootProject.findProperty('nosebridge.datVersion') ?: corePackageJson.nosebridge.dat.android
+
+group = 'dev.nosebridge.mockdevice'
+version = packageJson.version
+
+android {
+  namespace 'dev.nosebridge.mockdevice'
+  defaultConfig {
+    minSdkVersion 29
+    versionCode 1
+    versionName packageJson.version
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  implementation coreProject
+  implementation "com.meta.wearable:mwdat-mockdevice:${datVersion}"
+  // The input and motion mock kits take these libraries' types, which mwdat-mockdevice doesn't
+  // depend on itself.
+  implementation "com.meta.wearable:mwdat-inputs:${datVersion}"
+  implementation "com.meta.wearable:mwdat-motion:${datVersion}"
+}

@@ -1,0 +1,30 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+def packageJson = new groovy.json.JsonSlurper().parseText(file('../package.json').text)
+def coreProject = project(':nosebridge-core')
+def corePackageJson = new groovy.json.JsonSlurper().parseText(new File(coreProject.projectDir, '../package.json').text)
+def datVersion = rootProject.findProperty('nosebridge.datVersion') ?: corePackageJson.nosebridge.dat.android
+
+group = 'dev.nosebridge.camera'
+version = packageJson.version
+
+android {
+  namespace 'dev.nosebridge.camera'
+  defaultConfig {
+    minSdkVersion 29
+    versionCode 1
+    versionName packageJson.version
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  implementation coreProject
+  implementation "com.meta.wearable:mwdat-camera:${datVersion}"
+  implementation "androidx.exifinterface:exifinterface:1.3.7"
+}

@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["NosebridgeMotionModule"]
+  },
+  "android": {
+    "modules": ["dev.nosebridge.motion.NosebridgeMotionModule"]
+  }
+}
