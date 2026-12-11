@@ -1,15 +1,22 @@
 ---
+import Marked from '@/components/Marked.astro';
+
 interface Props {
-  eyebrow: string;
   title: string;
   subtitle?: string;
-  align?: 'center' | 'left';
 }
-const { eyebrow, title, subtitle, align = 'center' } = Astro.props;
+const { title, subtitle } = Astro.props;
 ---
 
-<div class:list={['flex max-w-2xl flex-col gap-3', align === 'center' ? 'mx-auto items-center text-center' : 'items-start']} data-reveal>
-  <span class="font-mono text-xs tracking-wider text-muted-foreground uppercase">{eyebrow}</span>
-  <h2 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
-  {subtitle && <p class="text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">{subtitle}</p>}
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+  <h2 class="text-4xl leading-[1.02] font-bold tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl" data-reveal>
+    <Marked text={title} delay={450} />
+  </h2>
+  {
+    subtitle && (
+      <p class="max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg" data-reveal style="--reveal-delay: 120ms">
+        {subtitle}
+      </p>
+    )
+  }
 </div>

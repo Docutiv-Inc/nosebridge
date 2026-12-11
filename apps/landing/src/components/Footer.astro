@@ -76,4 +76,15 @@ const year = new Date().getFullYear();
       <p class="max-w-xl sm:text-right">{t.footer.notAffiliated}</p>
     </div>
   </div>
+  <!-- The wordmark, page-wide, sitting on a hairline and cut by the page's edge. -->
+  <div class="mx-auto max-w-6xl overflow-hidden px-4 pt-4 sm:px-6" aria-hidden="true" data-draw>
+    <!-- The page's edge cuts the descender of the "g". -->
+    <div class="relative -mb-[3.2%]">
+      <div class="text-foreground/[0.07]" data-reveal>
+        <Logo class="h-auto w-full" />
+      </div>
+      <!-- The line the letters sit on: their baseline is 77% down the drawing. -->
+      <div class="line-x absolute inset-x-0 top-[77%]"></div>
+    </div>
+  </div>
 </footer>

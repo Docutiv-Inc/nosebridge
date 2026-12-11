@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: radius.small - 2,
   },
   segmentText: { fontSize: 14, fontWeight: '500' },
   segmentTextSelected: { fontWeight: '600' },

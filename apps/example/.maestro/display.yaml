@@ -9,6 +9,9 @@ name: Display shows the cooking guide and handles taps from both sides
     visible: "Connected"
     timeout: 30000
 - tapOn: "Display"
+# Nothing reaches the glasses until "Show on glasses" is on.
+- tapOn:
+    id: "display-switch"
 - extendedWaitUntil:
     visible: "Showing"
     timeout: 30000

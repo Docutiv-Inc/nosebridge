@@ -1,7 +1,8 @@
 ---
 import Faq from '@/components/Faq';
-import SectionHeading from '@/components/sections/SectionHeading.astro';
+import Marked from '@/components/Marked.astro';
 import type { Dictionary } from '@/i18n';
+import { site } from '@/lib/site';
 
 interface Props {
   t: Dictionary;
@@ -9,10 +10,25 @@ interface Props {
 const { t } = Astro.props;
 ---
 
-<section id="faq" class="scroll-mt-20 border-t py-24 sm:py-32">
-  <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[20rem_1fr] lg:gap-16">
-    <div class="lg:sticky lg:top-24 lg:self-start">
-      <SectionHeading eyebrow={t.faq.eyebrow} title={t.faq.title} align="left" />
+<section id="faq" class="scroll-mt-20 pt-16 pb-20 sm:pt-20 sm:pb-24">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[22rem_1fr] lg:gap-16">
+    <div class="flex flex-col gap-8 lg:sticky lg:top-24 lg:self-start">
+      <h2 class="text-4xl leading-[1.02] font-bold tracking-[-0.04em] sm:text-5xl lg:text-6xl" data-reveal>
+        <Marked text={t.faq.title} delay={450} />
+      </h2>
+      <a
+        href={`${site.github}/issues`}
+        target="_blank"
+        rel="noopener"
+        class="group hidden w-fit items-start gap-2 text-coral lg:flex"
+        data-draw
+      >
+        <svg viewBox="0 0 60 50" class="ink mt-1 h-10 w-12" aria-hidden="true" style="--ink-delay: 400ms">
+          <path pathLength="1" stroke-width="2.5" d="M4 6 C 6 30, 24 40, 54 38" />
+          <path pathLength="1" stroke-width="2.5" d="M45 30 L55 38 L45 46" />
+        </svg>
+        <span class="font-hand text-2xl leading-tight decoration-2 underline-offset-4 group-hover:underline">{t.faq.note}</span>
+      </a>
     </div>
     <div data-reveal>
       <Faq client:visible items={t.faq.items} />

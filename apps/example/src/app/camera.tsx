@@ -3,6 +3,7 @@ import {
   type FrameRate,
   type PhotoFormat,
   type PhotoResolution,
+  type PhotoState,
   type StreamResolution,
   type StreamState,
   useCamera,
@@ -66,11 +67,15 @@ const FORMATS = [
   { value: 'heic', label: 'HEIC' },
 ] as const;
 
-type PhotoMode = 'stream' | 'full';
+/**
+ * The glasses can't take a full-resolution photo while they stream video, so the screen does one
+ * or the other.
+ */
+type Mode = 'video' | 'photo';
 
-const PHOTO_MODES = [
-  { value: 'stream', label: 'From the stream' },
-  { value: 'full', label: 'Full quality' },
+const MODES = [
+  { value: 'video', label: 'Video' },
+  { value: 'photo', label: 'Full-res photo' },
 ] as const;
 
 const PHOTO_RESOLUTIONS = [
@@ -82,9 +87,15 @@ const PHOTO_RESOLUTIONS = [
 /**
  * The glasses camera with `@nosebridge/camera`: a live preview, photos, snapshots and recordings.
  *
- * `useCamera` attaches the camera to the shared session and starts the stream. Streaming uses
- * the glasses' battery, so this screen only streams while it's on screen and the app is open (or
- * while it's recording).
+ * `useCamera` attaches the camera to the shared session. Nothing reaches the glasses until you
+ * turn on "Use the camera". Then, in one of two modes:
+ * - Video: the stream starts, with a live preview, photos from the stream, snapshots and
+ *   recordings.
+ * - Full-res photo: the stream stays off (`autoStart: false`) and `camera.photo` takes stills at
+ *   up to 12 MP. The glasses can't do both at once.
+ *
+ * The camera uses the glasses' battery, so it's only on while this screen is on screen and the
+ * app is open (or while it's recording).
  */
 export default function CameraScreen() {
   const colors = useColors();
@@ -97,23 +108,30 @@ export default function CameraScreen() {
   const [resolution, setResolution] = useState<StreamResolution>('medium');
   const [frameRate, setFrameRate] = useState<FrameRate>(24);
   const [format, setFormat] = useState<PhotoFormat>('jpeg');
-  const [photoMode, setPhotoMode] = useState<PhotoMode>('stream');
+  const [mode, setMode] = useState<Mode>('video');
   const [photoResolution, setPhotoResolution] = useState<PhotoResolution>('full');
   const [sound, setSound] = useState(false);
+  const [on, setOn] = useState(false);
   const [recordingSince, setRecordingSince] = useState<number | null>(null);
   // MockDeviceKit doesn't stream audio: with audio on, simulated streams never start.
   const simulator = useSimulator();
   const soundOn = sound && microphone.status === 'granted' && !simulator.enabled;
 
-  // Changing the configuration re-attaches the camera with it. Audio is experimental and needs
-  // the microphone permission; recordings include it.
+  // Changing the mode or the configuration re-attaches the camera. Audio is experimental and
+  // needs the microphone permission; recordings include it.
+  // In photo mode the stream doesn't start: `camera.photo.start()` runs it only for the moment
+  // it takes to power the sensor, so it's configured as small as possible.
   const { camera, stream, streamState, error } = useCamera(session, {
-    enabled: (recordingSince != null || (focused && appActive)) && permission.status === 'granted',
-    resolution,
-    frameRate,
-    audio: soundOn,
+    enabled:
+      (recordingSince != null || (on && focused && appActive)) && permission.status === 'granted',
+    autoStart: mode === 'video',
+    resolution: mode === 'video' ? resolution : 'low',
+    frameRate: mode === 'video' ? frameRate : 7,
+    audio: mode === 'video' && soundOn,
   });
-  const fullQuality = useFullQualityPhotos(photoMode === 'full' ? camera : null);
+  const fullQuality = useFullQualityPhotos(mode === 'photo' ? camera : null);
+  // The last full-resolution photo, shown where the preview would be.
+  const [lastPhoto, setLastPhoto] = useState<string | null>(null);
 
   const [busy, setBusy] = useState<'photo' | 'snapshot' | 'recording' | null>(null);
   const [actionError, setActionError] = useState<NosebridgeErrorEvent | null>(null);
@@ -121,8 +139,8 @@ export default function CameraScreen() {
   const [viewing, setViewing] = useState<SavedMedia | null>(null);
   const streaming = streamState === 'streaming';
   // A frame processor (a worklet) measures the light without frames passing through JavaScript.
-  const brightness = useBrightness(streaming ? stream : null);
-  const canShoot = photoMode === 'full' ? fullQuality.ready : streaming;
+  const brightness = useBrightness(mode === 'video' && streaming ? stream : null);
+  const canShoot = mode === 'photo' ? fullQuality.ready : streaming;
 
   const run = async (kind: NonNullable<typeof busy>, action: () => Promise<void>) => {
     setBusy(kind);
@@ -139,10 +157,11 @@ export default function CameraScreen() {
   const takePhoto = () =>
     run('photo', async () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      if (photoMode === 'full' && camera) {
+      if (mode === 'photo' && camera) {
         // Taken by the glasses at up to 12 MP and sent over as a file. Experimental.
         const photo = await camera.photo.capture({ resolution: photoResolution, quality: 'high' });
         MediaLibrary.add(photo, 'photo');
+        setLastPhoto(photo.uri);
       } else if (stream) {
         // A photo taken while streaming, at the glasses' streaming photo resolution.
         MediaLibrary.add(await stream.capturePhoto({ format }), 'photo');
@@ -176,7 +195,7 @@ export default function CameraScreen() {
     });
   };
 
-  const status = streamBadge(streamState);
+  const status = mode === 'photo' ? photoBadge(fullQuality.state) : streamBadge(streamState);
   const shownError = actionError ?? fullQuality.error ?? error;
 
   return (
@@ -202,122 +221,191 @@ export default function CameraScreen() {
           />
         </EmptyState>
       ) : (
-        <View style={styles.cameraCard}>
-          <View style={[styles.preview, { backgroundColor: colors.media }]}>
-            {/* Frames are drawn natively and never pass through JavaScript. */}
-            <WearablesCameraView
-              stream={stream}
-              resizeMode="cover"
-              style={StyleSheet.absoluteFill}
+        <>
+          <Section>
+            <Row
+              icon="camera"
+              title="Use the camera"
+              detail={on ? undefined : 'Off: the glasses’ camera stays idle.'}
+              right={
+                <Switch
+                  testID="camera-switch"
+                  accessibilityLabel="Use the camera"
+                  value={on}
+                  // A recording keeps the stream on; stop it first.
+                  disabled={recordingSince != null}
+                  onValueChange={setOn}
+                  trackColor={{ true: colors.accent }}
+                />
+              }
             />
-            {!streaming && streamState !== 'paused' ? <ActivityIndicator color="#FFFFFF" /> : null}
-            <View style={styles.previewBadges}>
-              <Badge label={status.label} tone={status.tone} />
-              {recordingSince != null ? <RecordingBadge since={recordingSince} /> : null}
-            </View>
-            {brightness != null ? (
-              <View style={styles.previewMeter}>
-                <Badge label={`Light ${Math.round(brightness * 100)}%`} tone="neutral" />
+          </Section>
+          {on ? (
+            <View style={styles.cameraCard}>
+              <View style={[styles.preview, { backgroundColor: colors.media }]}>
+                {mode === 'video' ? (
+                  // Frames are drawn natively and never pass through JavaScript.
+                  <WearablesCameraView
+                    stream={stream}
+                    resizeMode="cover"
+                    style={StyleSheet.absoluteFill}
+                  />
+                ) : lastPhoto ? (
+                  <Image source={{ uri: lastPhoto }} style={StyleSheet.absoluteFill} />
+                ) : fullQuality.ready ? (
+                  <View style={styles.previewEmpty}>
+                    <Icon name="camera" size={32} color="#FFFFFF" />
+                    <Text style={styles.previewEmptyText}>
+                      No live view in this mode. Press the shutter to take a photo.
+                    </Text>
+                  </View>
+                ) : null}
+                {(mode === 'video' && !streaming && streamState !== 'paused') ||
+                (mode === 'photo' && !fullQuality.ready) ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : null}
+                <View style={styles.previewBadges}>
+                  <Badge label={status.label} tone={status.tone} />
+                  {recordingSince != null ? <RecordingBadge since={recordingSince} /> : null}
+                </View>
+                {brightness != null ? (
+                  <View style={styles.previewMeter}>
+                    <Badge label={`Light ${Math.round(brightness * 100)}%`} tone="neutral" />
+                  </View>
+                ) : null}
+                {streamState === 'paused' ? (
+                  <Text style={styles.previewHint}>Tap the side of your glasses to resume</Text>
+                ) : null}
+                {busy === 'photo' && fullQuality.progress != null ? (
+                  <Text style={styles.previewHint}>
+                    Receiving photo · {Math.round(fullQuality.progress * 100)}%
+                  </Text>
+                ) : null}
+                {shownError ? (
+                  // Inside the preview, so it's on screen next to the shutter that caused it.
+                  <View style={[styles.previewError, { backgroundColor: colors.card }]}>
+                    <Notice tone="danger" {...describeError(shownError)} />
+                  </View>
+                ) : null}
               </View>
-            ) : null}
-            {streamState === 'paused' ? (
-              <Text style={styles.previewHint}>Tap the side of your glasses to resume</Text>
-            ) : null}
-            {busy === 'photo' && fullQuality.progress != null ? (
-              <Text style={styles.previewHint}>
-                Receiving photo · {Math.round(fullQuality.progress * 100)}%
-              </Text>
-            ) : null}
-          </View>
 
-          <View style={styles.controls}>
-            <ControlButton
-              icon="snapshot"
-              label="Snapshot"
-              onPress={takeSnapshot}
-              disabled={!streaming || busy != null}
-              loading={busy === 'snapshot'}
-            />
-            <Pressable
-              onPress={takePhoto}
-              disabled={!canShoot || busy != null}
-              accessibilityRole="button"
-              accessibilityLabel="Take photo"
-              style={({ pressed }) => [
-                styles.shutter,
-                { borderColor: colors.text },
-                (!canShoot || busy != null) && styles.disabled,
-                pressed && styles.pressed,
-              ]}
-            >
-              <View style={[styles.shutterInner, { backgroundColor: colors.text }]}>
-                {busy === 'photo' ? <ActivityIndicator color={colors.background} /> : null}
+              {/* Above the shutter, like the Camera app's modes. */}
+              <Segmented
+                options={MODES}
+                value={mode}
+                onChange={(next) => {
+                  setMode(next);
+                  setActionError(null);
+                }}
+                // A recording needs the stream; stop it first.
+                disabled={recordingSince != null}
+              />
+
+              <View style={styles.controls}>
+                {mode === 'video' ? (
+                  <ControlButton
+                    icon="snapshot"
+                    label="Snapshot"
+                    onPress={takeSnapshot}
+                    disabled={!streaming || busy != null}
+                    loading={busy === 'snapshot'}
+                  />
+                ) : (
+                  <View style={styles.control} />
+                )}
+                <Pressable
+                  onPress={takePhoto}
+                  disabled={!canShoot || busy != null}
+                  accessibilityRole="button"
+                  accessibilityLabel="Take photo"
+                  style={({ pressed }) => [
+                    styles.shutter,
+                    { borderColor: colors.text },
+                    (!canShoot || busy != null) && styles.disabled,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <View style={[styles.shutterInner, { backgroundColor: colors.text }]}>
+                    {busy === 'photo' ? <ActivityIndicator color={colors.background} /> : null}
+                  </View>
+                </Pressable>
+                {mode === 'video' ? (
+                  <ControlButton
+                    icon={recordingSince != null ? 'stopRecording' : 'record'}
+                    iconColor={colors.danger}
+                    label={recordingSince != null ? 'Stop' : 'Record'}
+                    onPress={toggleRecording}
+                    disabled={recordingSince == null && (!streaming || busy != null)}
+                    loading={busy === 'recording'}
+                  />
+                ) : (
+                  <View style={styles.control} />
+                )}
               </View>
-            </Pressable>
-            <ControlButton
-              icon={recordingSince != null ? 'stopRecording' : 'record'}
-              iconColor={colors.danger}
-              label={recordingSince != null ? 'Stop' : 'Record'}
-              onPress={toggleRecording}
-              disabled={recordingSince == null && (!streaming || busy != null)}
-              loading={busy === 'recording'}
-            />
-          </View>
-        </View>
+            </View>
+          ) : null}
+        </>
       )}
 
-      {shownError ? <Notice tone="danger" {...describeError(shownError)} /> : null}
+      {shownError && !on ? <Notice tone="danger" {...describeError(shownError)} /> : null}
 
-      <Section
-        title="Stream"
-        footer="Changing these restarts the stream. The glasses may lower the frame rate when the connection is weak, but not below 15 fps."
-      >
-        <View style={styles.setting}>
-          <Text style={[styles.settingLabel, { color: colors.text }]}>Resolution</Text>
-          <Segmented options={RESOLUTIONS} value={resolution} onChange={setResolution} />
-        </View>
-        <View style={styles.setting}>
-          <Text style={[styles.settingLabel, { color: colors.text }]}>Frame rate</Text>
-          <Segmented options={FRAME_RATES} value={frameRate} onChange={setFrameRate} />
-        </View>
-        <Row
-          icon="microphone"
-          title="Sound"
-          detail={
-            simulator.enabled
-              ? 'Simulated glasses can’t stream sound'
-              : microphone.status === 'granted'
-                ? 'Experimental. Recordings include it.'
-                : 'Needs the microphone permission'
-          }
-          right={
-            <Switch
-              testID="sound-switch"
-              accessibilityLabel="Sound"
-              value={soundOn}
-              disabled={simulator.enabled}
-              onValueChange={async (on) => {
-                if (on && microphone.status !== 'granted') await microphone.request();
-                setSound(on);
-              }}
-              trackColor={{ true: colors.accent }}
+      {mode === 'video' ? (
+        <>
+          <Section
+            title="Stream"
+            footer="Changing these restarts the stream. The glasses may lower the frame rate when the connection is weak, but not below 15 fps."
+          >
+            <View style={styles.setting}>
+              <Text style={[styles.settingLabel, { color: colors.text }]}>Resolution</Text>
+              <Segmented options={RESOLUTIONS} value={resolution} onChange={setResolution} />
+            </View>
+            <View style={styles.setting}>
+              <Text style={[styles.settingLabel, { color: colors.text }]}>Frame rate</Text>
+              <Segmented options={FRAME_RATES} value={frameRate} onChange={setFrameRate} />
+            </View>
+            <Row
+              icon="microphone"
+              title="Sound"
+              detail={
+                simulator.enabled
+                  ? 'Simulated glasses can’t stream sound'
+                  : microphone.status === 'granted'
+                    ? 'Experimental. Recordings include it.'
+                    : 'Needs the microphone permission'
+              }
+              right={
+                <Switch
+                  testID="sound-switch"
+                  accessibilityLabel="Sound"
+                  value={soundOn}
+                  disabled={simulator.enabled}
+                  onValueChange={async (on) => {
+                    if (on && microphone.status !== 'granted') await microphone.request();
+                    setSound(on);
+                  }}
+                  trackColor={{ true: colors.accent }}
+                />
+              }
             />
-          }
-        />
-      </Section>
-
-      <Section
-        title="Photos"
-        footer={
-          photoMode === 'full'
-            ? 'Experimental: the glasses take the photo themselves, at up to 12 MP, and send it over as a file. Works without streaming.'
-            : 'Taken while streaming, in a moment.'
-        }
-      >
-        <View style={styles.setting}>
-          <Segmented options={PHOTO_MODES} value={photoMode} onChange={setPhotoMode} />
-        </View>
-        {photoMode === 'full' ? (
+          </Section>
+          {Platform.OS === 'ios' ? (
+            // Android glasses pick the format of photos from the stream themselves.
+            <Section
+              title="Photos"
+              footer="Taken while streaming, at the stream’s photo resolution."
+            >
+              <View style={styles.setting}>
+                <Text style={[styles.settingLabel, { color: colors.text }]}>Format</Text>
+                <Segmented options={FORMATS} value={format} onChange={setFormat} />
+              </View>
+            </Section>
+          ) : null}
+        </>
+      ) : (
+        <Section
+          title="Full-res photo"
+          footer="Experimental: the glasses take the photo themselves, at up to 12 MP, and send it over Wi-Fi as a file. The video stream stays off meanwhile."
+        >
           <View style={styles.setting}>
             <Text style={[styles.settingLabel, { color: colors.text }]}>Resolution</Text>
             <Segmented
@@ -326,14 +414,8 @@ export default function CameraScreen() {
               onChange={setPhotoResolution}
             />
           </View>
-        ) : Platform.OS === 'ios' ? (
-          // Android glasses pick the format of photos from the stream themselves.
-          <View style={styles.setting}>
-            <Text style={[styles.settingLabel, { color: colors.text }]}>Format</Text>
-            <Segmented options={FORMATS} value={format} onChange={setFormat} />
-          </View>
-        ) : null}
-      </Section>
+        </Section>
+      )}
 
       <Section title={`Library · ${media.length}`}>
         {media.length === 0 ? (
@@ -379,7 +461,7 @@ function useFullQualityPhotos(camera: Camera | null) {
     };
   }, [camera]);
 
-  return { ready: state === 'started', progress, error };
+  return { state, ready: state === 'started', progress, error };
 }
 
 function Thumbnail({ item, onPress }: { item: SavedMedia; onPress: () => void }) {
@@ -458,6 +540,17 @@ function ControlButton({
   );
 }
 
+function photoBadge(state: PhotoState | null): { label: string; tone: Tone } {
+  switch (state) {
+    case 'started':
+      return { label: 'Ready', tone: 'success' };
+    case 'starting':
+      return { label: 'Starting', tone: 'warning' };
+    default:
+      return { label: 'Off', tone: 'neutral' };
+  }
+}
+
 function streamBadge(state: StreamState | null): { label: string; tone: Tone } {
   switch (state) {
     case 'streaming':
@@ -473,11 +566,17 @@ function streamBadge(state: StreamState | null): { label: string; tone: Tone } {
   }
 }
 
+/**
+ * Whether the app is open. Only `background` counts as closed: iOS reports `inactive` while a
+ * system prompt covers the app, and the stream raises one (joining the glasses' Wi-Fi, Local
+ * Network access). Stopping the stream there cancels the Wi-Fi join and iOS fails it with "Unable
+ * to join the network".
+ */
 function useAppActive(): boolean {
-  const [active, setActive] = useState(AppState.currentState === 'active');
+  const [active, setActive] = useState(AppState.currentState !== 'background');
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) =>
-      setActive(state === 'active'),
+      setActive(state !== 'background'),
     );
     return () => subscription.remove();
   }, []);
@@ -487,7 +586,7 @@ function useAppActive(): boolean {
 const styles = StyleSheet.create({
   cameraCard: { gap: spacing.l },
   preview: {
-    height: 480,
+    height: 340,
     borderRadius: radius.large,
     overflow: 'hidden',
     alignItems: 'center',
@@ -500,6 +599,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.s,
   },
+  previewError: {
+    position: 'absolute',
+    left: spacing.m,
+    right: spacing.m,
+    bottom: spacing.m,
+    borderRadius: radius.medium,
+    overflow: 'hidden',
+  },
+  previewEmpty: { alignItems: 'center', gap: spacing.s, paddingHorizontal: spacing.xl },
+  previewEmptyText: { color: '#FFFFFF', fontSize: 15, textAlign: 'center', opacity: 0.8 },
   previewMeter: { position: 'absolute', top: spacing.m, right: spacing.m },
   previewHint: {
     position: 'absolute',

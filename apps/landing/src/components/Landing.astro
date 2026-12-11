@@ -1,6 +1,9 @@
 ---
-/* The whole landing page in one locale. src/pages renders it once per locale. */
+/* The whole landing page in one locale. src/pages renders it once per locale.
+   Two rails mark the content edges down the page; dividers (Divider.astro)
+   cross them between sections, so the page reads as a stack of blocks. */
 import DisclaimerBar from '@/components/DisclaimerBar.astro';
+import Divider from '@/components/Divider.astro';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
 import Cta from '@/components/sections/Cta.astro';
@@ -10,6 +13,8 @@ import Hero from '@/components/sections/Hero.astro';
 import Packages from '@/components/sections/Packages.astro';
 import Principles from '@/components/sections/Principles.astro';
 import Quickstart from '@/components/sections/Quickstart.astro';
+import Stats from '@/components/sections/Stats.astro';
+import Ticker from '@/components/Ticker.astro';
 import { getDictionary, type Locale } from '@/i18n';
 import Layout from '@/layouts/Layout.astro';
 
@@ -29,12 +34,22 @@ const t = getDictionary(locale);
   </a>
   <DisclaimerBar t={t} />
   <Header t={t} locale={locale} />
-  <main id="main">
+  <main id="main" class="relative overflow-x-clip">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 hidden md:block">
+      <div class="mx-auto h-full max-w-6xl border-x border-line"></div>
+    </div>
     <Hero t={t} />
+    <Ticker items={t.ticker} />
+    <Divider index={1} label={t.features.eyebrow} />
     <Features t={t} />
+    <Stats t={t} />
+    <Divider index={2} label={t.quickstart.eyebrow} />
     <Quickstart t={t} />
+    <Divider index={3} label={t.packages.eyebrow} />
     <Packages t={t} />
+    <Divider index={4} label={t.principles.eyebrow} />
     <Principles t={t} />
+    <Divider index={5} label={t.faq.eyebrow} />
     <FaqSection t={t} />
     <Cta t={t} />
   </main>

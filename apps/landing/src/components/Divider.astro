@@ -1,0 +1,51 @@
+---
+/**
+ * A section divider: a strip of cells between two hairlines that run the
+ * width of the page, with "+" marks where it meets the page rails. The first
+ * cell holds a solid block and the section number, the last a row of blocks
+ * showing how far down the page you are.
+ */
+interface Props {
+  index: number;
+  label: string;
+  /** How many sections the page has, for the progress blocks. */
+  total?: number;
+}
+const { index, label, total = 5 } = Astro.props;
+const n = String(index).padStart(2, '0');
+const corners = [
+  '-top-[5px] -left-[5px]',
+  '-top-[5px] -right-[5px]',
+  '-bottom-[5px] -left-[5px]',
+  '-bottom-[5px] -right-[5px]',
+];
+---
+
+<div class="relative h-16 select-none" data-draw aria-hidden="true">
+  <div class="line-x absolute inset-x-0 top-0"></div>
+  <div class="line-x absolute inset-x-0 bottom-0" style="--line-delay: 120ms"></div>
+  <div class="relative mx-auto flex h-full max-w-6xl">
+    {
+      corners.map((pos) => (
+        <span class={`absolute hidden size-[11px] md:block ${pos}`}>
+          <span class="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-foreground/45" />
+          <span class="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-foreground/45" />
+        </span>
+      ))
+    }
+    <div class="flex items-center gap-3 border-r border-line px-4 sm:px-6">
+      <span class="size-2.5 bg-foreground"></span>
+      <span class="font-mono text-xs text-muted-foreground">{n}</span>
+    </div>
+    <div class="flex flex-1 items-center px-4 text-xs font-semibold tracking-[0.22em] uppercase sm:px-6 sm:text-sm">
+      {label}
+    </div>
+    <div class="flex items-center gap-1 border-l border-line px-4 sm:px-6">
+      {
+        Array.from({ length: total }, (_, i) => (
+          <span class:list={['size-2', i < index ? 'bg-foreground' : 'border border-foreground/25']} />
+        ))
+      }
+    </div>
+  </div>
+</div>

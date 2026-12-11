@@ -21,7 +21,7 @@ export function Section({
       {title ? (
         <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>{title}</Text>
       ) : null}
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.separator }]}>
         {rows.map((row, index) => (
           <Fragment key={row.key ?? index}>
             {index > 0 ? (
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     marginLeft: spacing.l,
   },
-  card: { borderRadius: radius.large, overflow: 'hidden' },
+  card: { borderRadius: radius.large, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   separator: { height: StyleSheet.hairlineWidth, marginLeft: spacing.l },
   footer: { fontSize: 13, lineHeight: 18, marginHorizontal: spacing.l },
   row: {
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   rowIcon: {
     width: 30,
     height: 30,
-    borderRadius: 8,
+    borderRadius: radius.small,
     alignItems: 'center',
     justifyContent: 'center',
   },

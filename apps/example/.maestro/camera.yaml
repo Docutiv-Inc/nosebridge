@@ -9,6 +9,9 @@ name: Camera streams, measures the light and takes a photo
     visible: "Connected"
     timeout: 60000
 - tapOn: "Camera"
+# Nothing streams until the camera is turned on.
+- tapOn:
+    id: "camera-switch"
 - extendedWaitUntil:
     visible: "Live"
     timeout: 30000

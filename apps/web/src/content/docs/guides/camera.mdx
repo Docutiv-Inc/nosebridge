@@ -128,6 +128,12 @@ Large photos take a while to arrive: `camera.photo.addListener('onTransferProgre
 `bytesReceived`, `totalBytes` and `fraction`. `capture` rejects with `NOT_READY` unless the state is
 `started`.
 
+Keep the stream stopped while you take them (`autoStart: false`, or `stream.stop()`). Real glasses
+can't take a full-quality photo while they stream video: the capture fails with
+`PHOTO_CAPTURE_FAILED`. Simulated glasses don't enforce this. On iOS, `start()` runs the stream for
+a moment when the camera is off, because only the stream powers the sensor up, and stops it once
+the state is `started`.
+
 ## Audio
 
 <Render file="experimental" />

@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/caveat";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -45,6 +46,16 @@
 
   /* Code blocks (Shiki's light theme sits on this). */
   --code: oklch(0.985 0 0);
+
+  /* Accents. The brand stays monochrome; two vivid inks are used sparingly:
+     the lime highlighter (from the README banner) and coral for notes,
+     "live" badges and experimental tags. */
+  --highlight: oklch(0.91 0.2 124);
+  --highlight-ink: oklch(0.2 0 0); /* text on the marker, in both modes */
+  --coral: oklch(0.66 0.21 25);
+
+  /* The layout's structural lines: page rails, dividers, block grids. */
+  --line: oklch(0.9 0 0);
 }
 
 .dark {
@@ -82,11 +93,22 @@
   --sidebar-ring: oklch(0.556 0 0);
 
   --code: oklch(0.175 0 0);
+
+  --highlight: oklch(0.9 0.2 124);
+  --coral: oklch(0.7 0.19 25);
+
+  --line: oklch(1 0 0 / 12%);
 }
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: "Caveat Variable", "Bradley Hand", "Segoe Print", cursive;
+
+  --color-highlight: var(--highlight);
+  --color-highlight-ink: var(--highlight-ink);
+  --color-coral: var(--coral);
+  --color-line: var(--line);
 
   --color-brand: var(--brand);
   --color-code: var(--code);
@@ -149,16 +171,18 @@
 }
 
 /* ---------- Motion ----------
-   Quiet by design: things fade up once, nothing loops for attention except
-   the small "live" dots. All of it switches off with reduced motion. */
+   Things draw or fade in once, the first time they scroll into view
+   (src/lib/reveal.ts adds `.is-visible`). Only the ticker and the small
+   "live" dots loop. Without JavaScript everything is simply shown, and
+   reduced motion switches all of it off. */
 
 @layer utilities {
   .js [data-reveal] {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
     transition:
-      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.8s var(--ease-out-expo),
+      transform 0.8s var(--ease-out-expo);
     transition-delay: var(--reveal-delay, 0ms);
   }
   .js [data-reveal].is-visible {
@@ -167,7 +191,20 @@
   }
 
   .animate-enter {
-    animation: enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: enter 0.9s var(--ease-out-expo) both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+
+  /* A headline line rising out of its own mask. */
+  .rise {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .rise > span {
+    display: inline-block;
+    animation: rise 1s var(--ease-out-expo) both;
     animation-delay: var(--enter-delay, 0ms);
   }
 
@@ -179,26 +216,150 @@
     animation: drift 18s ease-in-out infinite alternate;
   }
 
-  /* Faint grid that fades out from the top centre (hero, CTA). */
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, var(--border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+  .font-hand {
+    font-family: var(--font-hand);
+    font-weight: 500;
+    letter-spacing: 0;
   }
+
+  /* Outlined numerals (principles). */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--foreground);
+  }
+}
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Highlighter ----------
+   `<span class="mark" data-draw>` gets a lime marker stroke that sweeps in
+   from the left. Text on it is always dark, so it reads in both modes. */
+.mark {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  color: var(--highlight-ink);
+  transition: color 0.4s ease calc(var(--mark-delay, 250ms) + 250ms);
+}
+.mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.1em -0.12em 0.02em -0.12em;
+  background: var(--highlight);
+  border-radius: 0.12em 0.35em 0.18em 0.3em;
+  transform: skewX(-7deg) rotate(-0.6deg) scaleX(1);
+  transform-origin: left center;
+  transition: transform 0.75s var(--ease-out-expo) var(--mark-delay, 250ms);
+}
+.js .mark:not(.is-visible):not(.mark-now) {
+  color: inherit;
+}
+.js .mark:not(.is-visible):not(.mark-now)::before {
+  transform: skewX(-7deg) rotate(-0.6deg) scaleX(0);
+}
+/* Above the fold: sweep in on load instead of on scroll. */
+.mark-now {
+  animation: mark-ink 0.4s ease both;
+  animation-delay: calc(var(--mark-delay, 250ms) + 250ms);
+}
+.mark-now::before {
+  animation: mark-sweep 0.75s var(--ease-out-expo) both;
+  animation-delay: var(--mark-delay, 250ms);
+}
+@keyframes mark-sweep {
+  from {
+    transform: skewX(-7deg) rotate(-0.6deg) scaleX(0);
+  }
+}
+@keyframes mark-ink {
+  from {
+    color: var(--foreground);
+  }
+}
+
+/* ---------- Lines ----------
+   The layout is drawn with gray hairlines: rails at the content edges,
+   dividers between sections, and grids of blocks. `.line-x` draws in from
+   the left and `.line-y` from the top when its `[data-draw]` ancestor (or
+   itself) scrolls into view. */
+@layer components {
+  .line-x {
+    height: 1px;
+    background: var(--line);
+    transform-origin: left;
+    transition: transform 1.1s var(--ease-out-expo);
+    transition-delay: var(--line-delay, 0ms);
+  }
+  .line-y {
+    width: 1px;
+    background: var(--line);
+    transform-origin: top;
+    transition: transform 1.1s var(--ease-out-expo);
+    transition-delay: var(--line-delay, 0ms);
+  }
+  .js [data-draw]:not(.is-visible) .line-x,
+  .js .line-x[data-draw]:not(.is-visible) {
+    transform: scaleX(0);
+  }
+  .js [data-draw]:not(.is-visible) .line-y,
+  .js .line-y[data-draw]:not(.is-visible) {
+    transform: scaleY(0);
+  }
+}
+
+/* Hand-drawn strokes (arrows): paths use pathLength="1". */
+@layer components {
+  .ink path,
+  .ink-now path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s var(--ease-out-expo) var(--ink-delay, 300ms);
+  }
+  .js .ink[data-draw]:not(.is-visible) path,
+  .js [data-draw]:not(.is-visible) .ink path {
+    stroke-dashoffset: 1;
+  }
+  /* Inside React islands, which the observer doesn't watch: draw on mount. */
+  .ink-now path {
+    animation: ink 1s var(--ease-out-expo) both;
+    animation-delay: var(--ink-delay, 300ms);
+  }
+}
+
+/* ---------- Ticker ---------- */
+.ticker-track {
+  animation: ticker 48s linear infinite;
+}
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
 }
 
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(12px);
-    filter: blur(4px);
+    transform: translateY(14px);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: none;
     filter: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
   }
 }
 
@@ -221,6 +382,21 @@
   }
 }
 
+@keyframes ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -231,30 +407,55 @@
     transition: none;
   }
   .animate-enter,
+  .rise > span,
   .animate-live,
-  .animate-drift {
+  .animate-drift,
+  .ticker-track,
+  .ink-now path,
+  .mark-now,
+  .mark-now::before {
     animation: none;
+  }
+  .mark,
+  .mark::before,
+  .line-x,
+  .line-y,
+  .ink path {
+    transition: none;
+  }
+  .js .mark:not(.is-visible) {
+    color: var(--highlight-ink);
+  }
+  .js .mark:not(.is-visible)::before {
+    transform: skewX(-7deg) rotate(-0.6deg) scaleX(1);
+  }
+  .js [data-draw]:not(.is-visible) .line-x,
+  .js .line-x[data-draw]:not(.is-visible),
+  .js [data-draw]:not(.is-visible) .line-y,
+  .js .line-y[data-draw]:not(.is-visible) {
+    transform: none;
+  }
+  .js .ink[data-draw]:not(.is-visible) path,
+  .js [data-draw]:not(.is-visible) .ink path {
+    stroke-dashoffset: 0;
   }
 }
 
 /* ---------- Code ----------
-   Shiki renders both themes as CSS variables; pick one per mode and let the
+   Astro's Shiki output (.astro-code) carries both themes as CSS variables
+   (defaultColor: false, so no inline colours); pick one per mode and let the
    surrounding card own the background. */
-.shiki,
-.shiki span {
-  color: var(--shiki-light);
-  background-color: transparent !important;
-}
-.dark .shiki,
-.dark .shiki span {
-  color: var(--shiki-dark);
-}
-.shiki {
+.astro-code {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.7;
   tab-size: 2;
+  color: var(--shiki-light);
 }
-.shiki code {
-  counter-reset: line;
+.astro-code span {
+  color: var(--shiki-light);
+}
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark);
 }

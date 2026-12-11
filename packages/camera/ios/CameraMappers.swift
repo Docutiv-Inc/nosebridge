@@ -166,6 +166,19 @@ enum CameraMap {
     }
   }
 
+  /// The SDK's description, plus the underlying error it wraps (otherwise lost on the way to JS):
+  /// for `captureFailure` it's the glasses' reason.
+  static func photoErrorMessage(_ error: PhotoError) -> String {
+    let message = error.description
+    switch error {
+    case let .captureFailure(underlying?), let .sessionSetupFailed(underlying?):
+      let detail = String(describing: underlying)
+      return message.contains(detail) ? message : "\(message): \(detail)"
+    default:
+      return message
+    }
+  }
+
   static func photoErrorCode(_ error: PhotoError) -> String {
     switch error {
     case .notReady: return "NOT_READY"

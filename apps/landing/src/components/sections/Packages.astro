@@ -2,7 +2,6 @@
 import { ArrowUpRightIcon, FlaskConicalIcon } from 'lucide-react';
 
 import SectionHeading from '@/components/sections/SectionHeading.astro';
-import { Badge } from '@/components/ui/badge';
 import type { Dictionary } from '@/i18n';
 import { docs } from '@/lib/site';
 import { packages } from '@/lib/snippets';
@@ -14,35 +13,49 @@ const { t } = Astro.props;
 const p = t.packages;
 ---
 
-<section id="packages" class="scroll-mt-20 border-t py-24 sm:py-32">
+<section id="packages" class="scroll-mt-20 pt-16 pb-20 sm:pt-20 sm:pb-24">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <SectionHeading eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+    <SectionHeading title={p.title} subtitle={p.subtitle} />
 
-    <div class="mx-auto mt-16 max-w-4xl overflow-hidden rounded-xl border bg-card" data-reveal>
-      <ul class="divide-y">
+    <!-- A table of blocks: an index column, then one package per row. -->
+    <div
+      class="relative mt-14 overflow-hidden rounded-lg border border-line bg-card shadow-[0_30px_80px_-40px] shadow-black/30"
+      data-reveal
+    >
+      <div class="line-y pointer-events-none absolute inset-y-0 left-12 sm:left-14" aria-hidden="true" data-draw></div>
+      <div class="flex items-center justify-between bg-foreground py-3.5 pr-5 pl-16 text-background sm:pr-6 sm:pl-20">
+        <span class="flex items-center gap-3 text-xs font-semibold tracking-[0.2em] uppercase">
+          <span class="size-2 bg-highlight" aria-hidden="true"></span>
+          {p.file}
+        </span>
+        <span class="hidden font-mono text-xs text-background/60 sm:inline">npx expo install @nosebridge/…</span>
+      </div>
+      <ul>
         {
-          packages.map((pkg) => (
-            <li>
+          packages.map((pkg, i) => (
+            <li class="border-b border-line last:border-b-0">
               <a
                 href={docs(pkg.docs)}
-                class="group flex flex-col gap-1.5 px-5 py-4 transition-colors hover:bg-muted/60 sm:flex-row sm:items-center sm:gap-6 sm:px-6"
+                class="group relative flex flex-col gap-1.5 py-4 pr-5 pl-16 transition-colors hover:bg-muted/60 sm:flex-row sm:items-center sm:gap-6 sm:pr-6 sm:pl-20"
               >
-                <span class="flex min-w-0 items-center gap-2 sm:w-60 sm:shrink-0">
-                  <span class="truncate font-mono text-sm font-medium">{pkg.name}</span>
+                <span class="absolute top-[1.1rem] left-0 w-12 text-center font-mono text-xs text-muted-foreground sm:top-1/2 sm:w-14 sm:-translate-y-1/2">
+                  {String(i + 1).padStart(2, '0')}
                 </span>
+                <span class="font-mono text-[15px] font-semibold sm:w-64 sm:shrink-0">{pkg.name}</span>
                 <span class="flex-1 text-sm text-muted-foreground">{p.items[pkg.key]}</span>
                 <span class="flex items-center gap-3">
                   {pkg.experimental ? (
-                    <Badge variant="outline" className="gap-1 font-normal text-muted-foreground">
-                      <FlaskConicalIcon />
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-coral/40 px-2.5 py-0.5 text-xs font-medium text-coral">
+                      <FlaskConicalIcon className="size-3" />
                       {p.experimental}
-                    </Badge>
+                    </span>
                   ) : (
-                    <Badge variant="secondary" className="font-normal">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium">
+                      <span class="size-1.5 rounded-full bg-highlight ring-1 ring-foreground/20" />
                       {p.stable}
-                    </Badge>
+                    </span>
                   )}
-                  <ArrowUpRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                  <ArrowUpRightIcon className="size-4 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
                 </span>
               </a>
             </li>
@@ -50,7 +63,7 @@ const p = t.packages;
         }
       </ul>
     </div>
-    <p class="mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground" data-reveal>
+    <p class="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground" data-reveal>
       {p.experimentalNote}
     </p>
   </div>

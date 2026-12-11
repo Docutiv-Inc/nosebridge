@@ -53,6 +53,8 @@ const SCENES = [
  * when this component's state changes, the glasses update. Taps on the glasses call the `onPress`
  * handlers in that content, here on the phone.
  *
+ * Nothing reaches the glasses until you turn on "Show on glasses".
+ *
  * Prefer imperative code? `useDisplay(session)` gives you the `Display`, and
  * `display.render(<FlexBox>…</FlexBox>)` sends content once.
  */
@@ -65,7 +67,7 @@ export default function DisplayScreen() {
 
   const [scene, setScene] = useState<Scene>('recipe');
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [showOnGlasses, setShowOnGlasses] = useState(true);
+  const [showOnGlasses, setShowOnGlasses] = useState(false);
   const [display, setDisplay] = useState<Display | null>(null);
   const [displayState, setDisplayState] = useState<DisplayState | null>(null);
   const [error, setError] = useState<NosebridgeErrorEvent | null>(null);
@@ -144,6 +146,30 @@ export default function DisplayScreen() {
 
   return (
     <Screen title="Display" subtitle={SUBTITLE}>
+      <Section>
+        <Row
+          icon="display"
+          title="Show on glasses"
+          detail={showOnGlasses ? undefined : 'Off: the glasses’ display stays as it is.'}
+          right={
+            <Switch
+              testID="display-switch"
+              accessibilityLabel="Show on glasses"
+              value={showOnGlasses}
+              onValueChange={setShowOnGlasses}
+              trackColor={{ true: colors.accent }}
+            />
+          }
+        />
+        {showOnGlasses ? (
+          <Row
+            icon="glasses"
+            title="Display"
+            right={<Badge label={state.label} tone={state.tone} />}
+          />
+        ) : null}
+      </Section>
+
       <WearablesDisplay
         session={session}
         enabled={showOnGlasses}
@@ -174,25 +200,6 @@ export default function DisplayScreen() {
           </Text>
         </View>
       ) : null}
-
-      <Section>
-        <Row
-          icon="display"
-          title="Show on glasses"
-          right={
-            <Switch
-              value={showOnGlasses}
-              onValueChange={setShowOnGlasses}
-              trackColor={{ true: colors.accent }}
-            />
-          }
-        />
-        <Row
-          icon="glasses"
-          title="Display"
-          right={<Badge label={state.label} tone={state.tone} />}
-        />
-      </Section>
 
       {error ? <Notice tone="danger" {...describeError(error)} /> : null}
 

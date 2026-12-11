@@ -1,7 +1,9 @@
 /**
  * English, the source dictionary. Other locales copy its shape: their type is
  * `Dictionary`, so a missing or extra key fails `pnpm typecheck`.
- * Code samples are not translated; they live in src/lib/snippets.ts.
+ * `==words==` get the highlighter and `backticks` become inline code
+ * (src/lib/marked.ts). Code samples are not translated; they live in
+ * src/lib/snippets.ts.
  */
 const en = {
   meta: {
@@ -17,7 +19,8 @@ const en = {
     mainNav: 'Main',
   },
   disclaimer: {
-    text: 'Nosebridge is a community project, not affiliated with or endorsed by Meta.',
+    tag: 'Community project',
+    text: 'Nosebridge is not affiliated with or endorsed by Meta.',
     link: 'Meta Wearables Developer Terms',
   },
   nav: {
@@ -43,9 +46,14 @@ const en = {
     copied: 'Copied',
   },
   hero: {
-    badge: 'Meta Wearables Device Access Toolkit · iOS + Android',
+    badge: 'Built on the Meta Wearables Device Access Toolkit',
     titleLine1: "Meta's AI glasses.",
-    titleLine2: 'Your Expo app.',
+    titleLine2: 'Your ==Expo app.==',
+    status: ['powered on', 'unfolded and worn', 'battery 82%', 'registered'],
+    notes: {
+      bridge: 'the nosebridge',
+      tapIt: 'it works, tap it!',
+    },
     subtitle:
       'The Expo and React Native bridge for Meta’s Wearables Device Access Toolkit. Stream the camera, draw UI on the display in JSX, and build without hardware. One TypeScript API on iOS and Android.',
     primaryCta: 'Get started',
@@ -65,9 +73,20 @@ const en = {
       simulatedTag: 'Simulated',
     },
   },
+  ticker: [
+    'Ray-Ban Meta',
+    'Oakley Meta HSTN',
+    'Oakley Meta Vanguard',
+    'Meta Ray-Ban Display',
+    'iOS 17.2+',
+    'Android 10+',
+    'Expo SDK 58',
+    'TypeScript',
+    'Open source',
+  ],
   features: {
     eyebrow: 'Features',
-    title: 'The whole toolkit, as hooks and components',
+    title: 'The whole toolkit, as ==hooks== and components',
     subtitle:
       'Registration, permissions, sessions, the camera, the display and simulated glasses, with an API that feels like the rest of your React Native app.',
     stream: {
@@ -87,22 +106,32 @@ const en = {
       body: 'Develop and test without hardware. Pair mock glasses, feed the camera a video and preview the display inside your app.',
     },
     oneApi: {
+      same: 'same code',
       title: 'One API, two platforms',
       body: 'The same calls, states and error codes on iOS and Android, so your app has one code path.',
     },
     plugin: {
+      done: 'done',
       title: 'Expo config plugin',
       body: 'Info.plist, entitlements, manifest and build settings are written for you. `npx expo prebuild` is the whole native setup.',
     },
     experimental: {
+      stamp: 'Dev & beta only',
       title: 'Experimental, opt-in',
       body: 'Touchpad, buttons, Neural Band gestures, motion and speech live in separate packages, so a public app never ships them by accident.',
     },
   },
+  stats: [
+    { value: 7, label: 'packages, one per toolkit module' },
+    { value: 2, label: 'platforms, iOS and Android' },
+    { value: 1, label: 'TypeScript API for both' },
+    { value: 0, label: 'glasses needed to start' },
+  ],
   quickstart: {
     eyebrow: 'Quick start',
-    title: 'From install to live video in three steps',
+    title: 'From install to ==live video== in three steps',
     subtitle: 'A development build, two packages and one hook.',
+    note: "that's it!",
     steps: [
       {
         title: 'Install the packages',
@@ -131,7 +160,8 @@ const en = {
   },
   packages: {
     eyebrow: 'Packages',
-    title: 'One package per toolkit module',
+    title: 'One package per ==toolkit module==',
+    file: 'packages',
     subtitle:
       'Nosebridge mirrors the names and lifecycle of Meta’s toolkit, so Meta’s documentation applies and new releases map cleanly. Install only what you use.',
     stable: 'Stable',
@@ -150,7 +180,7 @@ const en = {
   },
   principles: {
     eyebrow: 'How it’s built',
-    title: 'Designed to stay out of your way',
+    title: 'Designed to ==stay out of your way==',
     items: [
       {
         title: 'It mirrors Meta’s toolkit',
@@ -172,7 +202,8 @@ const en = {
   },
   faq: {
     eyebrow: 'FAQ',
-    title: 'Questions, answered',
+    title: 'Questions, ==answered==',
+    note: 'still stuck? ask on GitHub',
     items: [
       {
         q: 'Is Nosebridge made by Meta?',
@@ -205,7 +236,7 @@ const en = {
     ],
   },
   cta: {
-    title: 'Build for the glasses with the stack you know',
+    title: 'Build for the glasses with the stack you ==already know==',
     subtitle: 'Expo, React and TypeScript, on iOS and Android. Open source and MIT-licensed.',
     primary: 'Read the docs',
     secondary: 'View on GitHub',

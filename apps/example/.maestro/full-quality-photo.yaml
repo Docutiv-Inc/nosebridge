@@ -1,4 +1,4 @@
-# Full-quality photos come from camera.photo (experimental), separate from the stream. The
+# Full-res photos come from camera.photo (experimental), with the stream off. The
 # simulator panel can make the next one fail.
 appId: dev.nosebridge.example
 name: Full-quality photos, including a failed one
@@ -25,12 +25,14 @@ name: Full-quality photos, including a failed one
     end: 50%, 95%
 
 - tapOn: "Camera"
-- scrollUntilVisible:
-    element: "Full quality"
-- tapOn: "Full quality"
-- swipe:
-    start: 50%, 25%
-    end: 50%, 95%
+# Nothing streams until the camera is turned on.
+- tapOn:
+    id: "camera-switch"
+# Full-res photos need the stream off: the mode switches the camera over.
+- tapOn: "Full-res photo"
+- extendedWaitUntil:
+    visible: "Ready"
+    timeout: 30000
 - tapOn: "Take photo"
 - extendedWaitUntil:
     visible: "The photo didn’t work"

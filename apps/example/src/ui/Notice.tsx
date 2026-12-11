@@ -62,7 +62,7 @@ export function EmptyState({
 }) {
   const colors = useColors();
   return (
-    <View style={[styles.empty, { backgroundColor: colors.card }]}>
+    <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.separator }]}>
       <View style={[styles.emptyIcon, { backgroundColor: colors.accentSoft }]}>
         <Icon name={icon} size={28} color={colors.accent} />
       </View>
@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
   noticeMessage: { fontSize: 14, lineHeight: 19 },
   noticeAction: { flexDirection: 'row', marginTop: spacing.s },
   empty: {
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     gap: spacing.s,
     paddingHorizontal: spacing.xl,

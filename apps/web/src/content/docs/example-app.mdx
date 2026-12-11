@@ -23,8 +23,8 @@ npx expo run:ios          # or: npx expo run:android
 ```
 
 On an iOS Simulator or Android emulator, the app starts with simulated Meta Ray-Ban Display
-glasses, so every tab works right away. On a phone, connect real glasses from the Glasses tab, or
-turn on simulated glasses in the Simulator tab.
+glasses, so you can try every tab right away. On a phone, connect real glasses from the Glasses
+tab, or turn on simulated glasses in the Simulator tab.
 
 ## Where to look
 
@@ -50,6 +50,9 @@ turn on simulated glasses in the Simulator tab.
 - **One session for the whole app.** `GlassesProvider` opens a device session once glasses are
   available and closes it when they go away. The camera and the display attach to it, so the tabs
   share it.
+- **Nothing reaches the glasses until you turn it on.** The Camera, Display and Labs tabs each
+  start with their switches off, so opening the app doesn't start the camera or take over the
+  display.
 - **The camera streams only while you look at it, or while it records.** That saves the glasses'
   battery.
 - **The phone owns the state; the glasses render it.** The cooking guide's step and timer live in a

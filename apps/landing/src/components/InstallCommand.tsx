@@ -14,7 +14,8 @@ export default function InstallCommand({ command, label, copyLabel, copiedLabel 
       <span className="text-muted-foreground select-none" aria-hidden="true">
         $
       </span>
-      <code className="min-w-0 flex-1 truncate" aria-label={label}>
+      <code className="min-w-0 flex-1 truncate">
+        <span className="sr-only">{label}: </span>
         {command}
       </code>
       <CopyButton text={command} label={copyLabel} copiedLabel={copiedLabel} />

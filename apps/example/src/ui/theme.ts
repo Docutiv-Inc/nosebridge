@@ -1,43 +1,53 @@
 import { useColorScheme } from 'react-native';
 
+/**
+ * Nosebridge's brand, shared with the landing page and the docs: monochrome (#303030 in light
+ * mode, #D4D4D4 in dark) on neutral grays, with gray hairlines and two accents used sparingly,
+ * lime (the highlighter) and coral. Values are the sites' oklch tokens in hex
+ * (apps/landing/src/styles/globals.css).
+ */
 const light = {
-  background: '#F2F3F7',
+  background: '#FAFAFA',
   card: '#FFFFFF',
-  fill: '#EBECF2',
-  text: '#0D0E14',
-  textSecondary: '#6A6E7E',
-  separator: 'rgba(60, 60, 67, 0.14)',
-  accent: '#4F5BFF',
-  accentSoft: 'rgba(79, 91, 255, 0.12)',
-  onAccent: '#FFFFFF',
-  success: '#17944F',
-  successSoft: 'rgba(23, 148, 79, 0.12)',
-  warning: '#B86E00',
-  warningSoft: 'rgba(224, 138, 0, 0.14)',
-  danger: '#D92D35',
-  dangerSoft: 'rgba(217, 45, 53, 0.1)',
+  fill: '#F5F5F5',
+  text: '#0A0A0A',
+  textSecondary: '#737373',
+  /** Hairlines: card borders and row separators. */
+  separator: '#E5E5E5',
+  /** The brand colour: buttons, switches, the selected tab. */
+  accent: '#303030',
+  accentSoft: 'rgba(48, 48, 48, 0.07)',
+  onAccent: '#FAFAFA',
+  /** Lime, the sites' highlighter. */
+  success: '#497D00',
+  successSoft: 'rgba(198, 246, 72, 0.4)',
+  warning: '#BD6500',
+  warningSoft: 'rgba(245, 174, 57, 0.16)',
+  /** Coral, the sites' colour for notes and "live". */
+  danger: '#E0393A',
+  dangerSoft: 'rgba(248, 75, 75, 0.1)',
   /** Behind the camera preview and the display mirror, in both themes. */
-  media: '#0B0C12',
+  media: '#0A0A0A',
 };
 
 export type Colors = typeof light;
 
 const dark: Colors = {
-  background: '#0B0C10',
-  card: '#17181E',
-  fill: '#23252D',
-  text: '#F4F5F9',
-  textSecondary: '#9599A8',
-  separator: 'rgba(255, 255, 255, 0.09)',
-  accent: '#7C83FF',
-  accentSoft: 'rgba(124, 131, 255, 0.16)',
-  onAccent: '#FFFFFF',
-  success: '#3DD68C',
-  successSoft: 'rgba(61, 214, 140, 0.14)',
-  warning: '#FFB224',
-  warningSoft: 'rgba(255, 178, 36, 0.14)',
-  danger: '#FF6369',
-  dangerSoft: 'rgba(255, 99, 105, 0.14)',
+  background: '#0A0A0A',
+  card: '#171717',
+  fill: '#262626',
+  text: '#FAFAFA',
+  textSecondary: '#A1A1A1',
+  separator: 'rgba(255, 255, 255, 0.1)',
+  accent: '#D4D4D4',
+  accentSoft: 'rgba(212, 212, 212, 0.12)',
+  onAccent: '#171717',
+  success: '#C3F344',
+  successSoft: 'rgba(195, 243, 68, 0.14)',
+  warning: '#F5AE39',
+  warningSoft: 'rgba(245, 174, 57, 0.14)',
+  danger: '#FF645F',
+  dangerSoft: 'rgba(255, 100, 95, 0.14)',
   media: '#000000',
 };
 
@@ -63,5 +73,6 @@ export function toneColors(colors: Colors, tone: Tone): { fg: string; bg: string
   }
 }
 
-export const radius = { small: 10, medium: 14, large: 20 } as const;
+/** Tighter than iOS defaults, like the sites' 0.45rem corners. */
+export const radius = { small: 6, medium: 8, large: 12 } as const;
 export const spacing = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
