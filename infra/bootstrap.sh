@@ -8,6 +8,7 @@
 #   2. an Entra app + service principal that GitHub Actions signs in as, with OIDC (no secret),
 #   3. federated credentials trusting this repo's `main` branch and its pull requests,
 #   4. a Contributor role assignment on that resource group only.
+# Needs the Azure CLI (`az login`) and the GitHub CLI (`gh auth login`).
 # Then it prints the four repository variables the workflows read.
 #
 # Usage:
@@ -67,6 +68,13 @@ add_credential() {
 }
 add_credential github-main "repo:$repo:ref:refs/heads/main"
 add_credential github-pull-requests "repo:$repo:pull_request"
+
+# Newer repos (this one included) send the owner and repo with their numeric IDs, as
+# `repo:Owner@123/name@456:…`, so the token still matches after a rename. Trust that form too.
+# Needs the GitHub CLI signed in (`gh auth login`), since the repo may be private.
+repo_ids="$(gh api "repos/$repo" --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"')"
+add_credential github-main-ids "repo:$repo_ids:ref:refs/heads/main"
+add_credential github-pull-requests-ids "repo:$repo_ids:pull_request"
 
 # Contributor on this group only: enough to deploy main.bicep and read the apps' deploy tokens.
 if [ -z "$(az role assignment list --assignee "$sp_id" --scope "$rg_id" --role Contributor --query '[0].id' -o tsv)" ]; then
