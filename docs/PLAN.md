@@ -80,9 +80,11 @@ outside the Changesets `fixed` group. Voice invocations live in core, like in DA
 7. **1.0**: hardware QA (Ray-Ban Meta, Meta Ray-Ban Display), performance, docs.
 
 **Docs site** `apps/web`: Nimbus 0.20.1 (pinned), static output for docs.nosebridge.dev on Azure
-(deploy not set up yet). Monochrome brand (`--nb-brand` #303030 / #D4D4D4) in
+Static Web Apps, like the landing page. Deploy pipeline written (`infra/` Bicep,
+`.github/workflows/infra.yml` and `sites.yml`, setup in `infra/README.md`); waiting on the Azure
+subscription, resource group and DNS. Monochrome brand (`--nb-brand` #303030 / #D4D4D4) in
 `src/styles/globals.css`; logo in `src/components/logo.ts`. Content in `src/content/docs`: get
-started, guides, experimental, reference, example app. Landing page still to do.
+started, guides, experimental, reference, example app. The landing page is `apps/landing`.
 
 **Example app** ✅ (iOS) `apps/example`: Glasses, Camera, Display, Labs and Simulator tabs on one
 shared session; verified on the iOS simulator with simulated Meta Ray-Ban Display glasses.
@@ -128,6 +130,16 @@ These are encoded in `packages/core/ios/nosebridge_dat.rb` and the config plugin
 - **The example's Debug build can fail to link after a Release build** (`facebook::react::Sealable`
   undefined in Reanimated, gesture handler and screens): the prebuilt React core stays in its
   Release flavor. Build Release with `EXPO_PUBLIC_E2E=1` for the flows, or clean before Debug.
+- **Don't stop the stream on AppState `inactive`** (real glasses, iOS): the SDK joins the
+  glasses' Wi-Fi through a system prompt, which makes the app `inactive`. Stopping the stream then
+  cancels the join, and iOS shows "Unable to join the network". Only stop on `background`.
+- **Full-quality photos fail while the stream runs** (real Meta Ray-Ban Display, iOS):
+  `camera.photo.capture` reports `captureFailure` unless the stream is stopped. MockDeviceKit
+  allows both, so the simulator doesn't catch it. The example has separate Video and Full-res
+  photo modes.
+- **Only the video stream powers the camera sensor** (Meta's BirdSpotter sample): `Photo.start()`
+  on a cold camera stays `starting`. iOS `CameraPhoto.start()` runs the stream until frames flow,
+  starts the photo, then stops the stream. Captures time out after 20 s without transfer progress.
 - **Unsigned simulator builds fail `Wearables.configure()`** with `internalError` (keychain access).
   Build with normal simulator signing.
 

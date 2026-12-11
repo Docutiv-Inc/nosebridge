@@ -1,0 +1,36 @@
+{
+  "trailingSlash": "auto",
+  "routes": [
+    {
+      "route": "/",
+      "headers": {
+        "Link": "<https://docs.nosebridge.dev/.well-known/ard.json>; rel=\"ard\", <https://docs.nosebridge.dev/llms.txt>; rel=\"describedby\"; type=\"text/plain\", <https://docs.nosebridge.dev/index.md>; rel=\"alternate\"; type=\"text/markdown\""
+      }
+    },
+    {
+      "route": "/.well-known/*",
+      "headers": { "Access-Control-Allow-Origin": "*" }
+    },
+    {
+      "route": "/_astro/*",
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" }
+    }
+  ],
+  "responseOverrides": {
+    "404": { "rewrite": "/404.html" }
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+  },
+  "mimeTypes": {
+    ".md": "text/markdown; charset=utf-8",
+    ".mdx": "text/markdown; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
+    ".json": "application/json",
+    ".pagefind": "application/octet-stream",
+    ".pf_fragment": "application/octet-stream",
+    ".pf_index": "application/octet-stream",
+    ".pf_meta": "application/octet-stream"
+  }
+}
