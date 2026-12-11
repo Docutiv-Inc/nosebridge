@@ -1,13 +1,23 @@
 name: Release
 
-# Changesets release flow:
+# Continuous delivery of the @nosebridge/* packages to npm, driven by Changesets:
 # - Pending changesets on main: opens or updates a "Version packages" pull request that bumps the
 #   versions and writes the changelogs.
-# - That pull request merged: publishes the new versions to npm (with provenance) and creates a
+# - That pull request merged (or any push to main with versions missing from npm): builds the
+#   packages, publishes every unpublished version to npm with provenance, tags it and creates a
 #   GitHub release per package.
 #
-# Publishing needs the NPM_TOKEN repository secret (an npm automation or granular token with
-# publish rights on the @nosebridge scope). Without it, only the version pull request is managed.
+# npm authentication, either of:
+# - Trusted publishing (preferred, no secret): each package on npmjs.com trusts this workflow
+#   file, and the repository variable NPM_TRUSTED_PUBLISHING is "true". npm exchanges the job's
+#   OIDC token for a short-lived publish token.
+# - The NPM_TOKEN repository secret: a granular access token with read and write access to the
+#   @nosebridge scope and "bypass 2FA" on. Needed for a package's very first publish, because
+#   npm only accepts a trusted publisher for a package that already exists.
+# With neither, the workflow only manages the version pull request.
+#
+# Opening that pull request needs "Allow GitHub Actions to create and approve pull requests" in
+# the repository's Actions settings.
 
 on:
   push:
@@ -21,7 +31,7 @@ concurrency:
 permissions:
   contents: write # push the version branch, tag releases
   pull-requests: write # open the "Version packages" pull request
-  id-token: write # npm provenance
+  id-token: write # npm trusted publishing and provenance
 
 jobs:
   release:
@@ -39,24 +49,27 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
 
-      # Packages still at 0.0.0 have never been released. `changeset publish` publishes every
-      # version missing from npm, so without this guard it would publish 0.0.0 the moment the
-      # token exists. Publishing starts once the first "Version packages" PR has bumped them.
+      # Packages still at 0.0.0 have never been versioned. `changeset publish` publishes every
+      # version missing from npm, so without this guard it would publish 0.0.0 as soon as npm
+      # authentication exists. Such a package needs a changeset and a version pull request first.
       - name: Can publish?
         id: guard
         env:
           HAS_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+          TRUSTED: ${{ vars.NPM_TRUSTED_PUBLISHING == 'true' }}
         run: |
           unreleased=$(jq -r 'select(.private != true and .version == "0.0.0") | .name' packages/*/package.json)
-          if [ "$HAS_TOKEN" = "true" ] && [ -z "$unreleased" ]; then
+          if { [ "$HAS_TOKEN" = "true" ] || [ "$TRUSTED" = "true" ]; } && [ -z "$unreleased" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
-            [ "$HAS_TOKEN" = "true" ] || echo "::notice::No NPM_TOKEN secret: managing the version PR only."
-            [ -z "$unreleased" ] || echo "::notice::Not released yet (0.0.0): $(echo $unreleased | tr '\n' ' ')"
+            [ "$HAS_TOKEN" = "true" ] || [ "$TRUSTED" = "true" ] \
+              || echo "::notice::No npm authentication (NPM_TOKEN secret or NPM_TRUSTED_PUBLISHING variable): managing the version PR only."
+            [ -z "$unreleased" ] || echo "::notice::Not versioned yet (0.0.0): $(echo $unreleased | tr '\n' ' ')"
           fi
 
       - name: Version pull request or publish
+        id: changesets
         uses: changesets/action@v1
         with:
           version: pnpm version-packages
@@ -66,6 +79,15 @@ jobs:
           createGithubReleases: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Empty with trusted publishing: npm then authenticates with the job's OIDC token.
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"
+
+      - name: Summary
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
+        run: |
+          echo "### Published to npm" >> "$GITHUB_STEP_SUMMARY"
+          echo "$PUBLISHED" | jq -r '.[] | "- [\(.name)@\(.version)](https://www.npmjs.com/package/\(.name)/v/\(.version))"' >> "$GITHUB_STEP_SUMMARY"
