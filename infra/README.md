@@ -72,7 +72,16 @@ is hosted in Azure DNS).
 
 2. Add `TXT _dnsauth → <token>`, and `ALIAS/ANAME @ → <landing default hostname>`.
 3. Wait for `az staticwebapp hostname show … --query status` to read `Ready`. Azure issues the
-   TLS certificates for both domains itself.
+   TLS certificates for both domains itself; until then browsers show a certificate warning.
+
+   Azure doesn't re-check a TXT record added after the domain was created. If the status stays
+   `Validating` once `dig TXT _dnsauth.nosebridge.dev` shows the token, ask it to validate again
+   (the token stays the same):
+
+   ```sh
+   az rest --method put --body '{"properties":{"validationMethod":"dns-txt-token"}}' --url \
+     "https://management.azure.com/subscriptions/<subscription id>/resourceGroups/<group>/providers/Microsoft.Web/staticSites/nosebridge-landing/customDomains/nosebridge.dev?api-version=2024-04-01"
+   ```
 
 For `www.nosebridge.dev`, add it the same way as the docs subdomain (CNAME to the landing
 hostname), then mark `nosebridge.dev` as the default domain in the portal (Custom domains › Set

@@ -16,7 +16,9 @@
       "!**/android",
       "!apps/web",
       "!apps/landing/src/components/ui",
-      "!apps/landing/public"
+      "!apps/landing/public",
+      "!.changeset/*.md",
+      "!**/CHANGELOG.md"
     ]
   },
   "formatter": {

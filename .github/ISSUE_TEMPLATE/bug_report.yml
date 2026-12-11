@@ -1,0 +1,89 @@
+name: Bug report
+description: Something in a @nosebridge/* package doesn't work as documented.
+labels: [bug, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A minimal way to reproduce it (ideally with `@nosebridge/mock-device`, or a change to the example app) is the fastest route to a fix.
+  - type: dropdown
+    id: packages
+    attributes:
+      label: Packages
+      multiple: true
+      options:
+        - "@nosebridge/core"
+        - "@nosebridge/camera"
+        - "@nosebridge/display"
+        - "@nosebridge/mock-device"
+        - "@nosebridge/inputs"
+        - "@nosebridge/motion"
+        - "@nosebridge/speech"
+        - Config plugin / native build
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - iOS
+        - Android
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Glasses
+      multiple: true
+      options:
+        - Ray-Ban Meta
+        - Meta Ray-Ban Display
+        - Oakley Meta HSTN
+        - Oakley Meta Vanguard
+        - Simulated glasses (@nosebridge/mock-device)
+        - Other / not relevant
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Include the error code if you got a `WearablesError`.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Steps, or a minimal snippet or repository.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Paste the output of `npx expo-env-info`, plus the `@nosebridge/*` versions and the phone, OS and Meta AI app versions.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant Xcode, Logcat or Metro output. It's formatted as code automatically.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I'm using a development build (not Expo Go) and ran `npx expo prebuild --clean` after installing or updating the packages.
+          required: true
+        - label: I searched existing issues and discussions.
+          required: true

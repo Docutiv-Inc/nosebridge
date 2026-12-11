@@ -1,0 +1,34 @@
+# Labels pull requests by the files they change (.github/workflows/labeler.yml).
+"pkg: core":
+  - changed-files:
+      - any-glob-to-any-file: packages/core/**
+"pkg: camera":
+  - changed-files:
+      - any-glob-to-any-file: packages/camera/**
+"pkg: display":
+  - changed-files:
+      - any-glob-to-any-file: packages/display/**
+"pkg: mock-device":
+  - changed-files:
+      - any-glob-to-any-file: packages/mock-device/**
+"pkg: experimental":
+  - changed-files:
+      - any-glob-to-any-file: [packages/inputs/**, packages/motion/**, packages/speech/**]
+"platform: ios":
+  - changed-files:
+      - any-glob-to-any-file: packages/*/ios/**
+"platform: android":
+  - changed-files:
+      - any-glob-to-any-file: packages/*/android/**
+"area: example app":
+  - changed-files:
+      - any-glob-to-any-file: apps/example/**
+"area: sites":
+  - changed-files:
+      - any-glob-to-any-file: [apps/web/**, apps/landing/**, infra/**]
+"area: ci":
+  - changed-files:
+      - any-glob-to-any-file: [.github/**, .changeset/config.json]
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: [apps/web/src/content/**, "**/*.md"]

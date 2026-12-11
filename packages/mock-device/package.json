@@ -44,6 +44,10 @@
     "url": "git+https://github.com/Docutiv-Inc/nosebridge.git",
     "directory": "packages/mock-device"
   },
+  "homepage": "https://docs.nosebridge.dev/guides/simulated-glasses/",
+  "bugs": {
+    "url": "https://github.com/Docutiv-Inc/nosebridge/issues"
+  },
   "license": "MIT",
   "publishConfig": {
     "access": "public",

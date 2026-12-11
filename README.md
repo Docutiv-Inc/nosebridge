@@ -2,6 +2,11 @@
 
 # Nosebridge
 
+[![CI](https://github.com/Docutiv-Inc/nosebridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Docutiv-Inc/nosebridge/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@nosebridge/core?label=%40nosebridge%2Fcore)](https://www.npmjs.com/package/@nosebridge/core)
+[![Docs](https://img.shields.io/badge/docs-docs.nosebridge.dev-303030)](https://docs.nosebridge.dev)
+[![License: MIT](https://img.shields.io/badge/license-MIT-303030)](LICENSE)
+
 Expo and React Native bridge for the [Meta Wearables Device Access Toolkit](https://wearables.developer.meta.com/docs/develop/):
 connect your app to Ray-Ban Meta and Meta Ray-Ban Display glasses, stream their camera, take photos,
 and develop without hardware using simulated glasses.
@@ -105,6 +110,17 @@ pnpm lint
 pnpm sdk-reference   # download Meta's API reference (Swift interfaces + Android docs) to .sdk-reference/
 ```
 
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first pull request.
+
+## Community
+
+- [Documentation](https://docs.nosebridge.dev)
+- [Discussions](https://github.com/Docutiv-Inc/nosebridge/discussions) for questions and ideas,
+  [issues](https://github.com/Docutiv-Inc/nosebridge/issues/new/choose) for bugs
+- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
+- [Changelogs](https://github.com/Docutiv-Inc/nosebridge/releases) on each release
+
 ## License
 
-MIT for Nosebridge's own code. The Meta Wearables Device Access Toolkit is subject to Meta's terms.
+[MIT](LICENSE) for Nosebridge's own code. The Meta Wearables Device Access Toolkit is subject to
+Meta's terms.

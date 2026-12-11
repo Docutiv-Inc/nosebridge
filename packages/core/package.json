@@ -53,6 +53,10 @@
     "url": "git+https://github.com/Docutiv-Inc/nosebridge.git",
     "directory": "packages/core"
   },
+  "homepage": "https://docs.nosebridge.dev/get-started/installation/",
+  "bugs": {
+    "url": "https://github.com/Docutiv-Inc/nosebridge/issues"
+  },
   "license": "MIT",
   "publishConfig": {
     "access": "public",
