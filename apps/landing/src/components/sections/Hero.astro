@@ -1,14 +1,16 @@
 ---
 import { ArrowRightIcon } from 'lucide-react';
 
-import CodeBlockBare from '@/components/sections/CodeBare.astro';
+import GitHubIcon from '@/components/GitHubIcon.astro';
 import HeroShowcase from '@/components/HeroShowcase';
 import InstallCommand from '@/components/InstallCommand';
-import { Badge } from '@/components/ui/badge';
+import Marked from '@/components/Marked.astro';
+import CodeBare from '@/components/sections/CodeBare.astro';
 import { buttonVariants } from '@/components/ui/button';
 import type { Dictionary } from '@/i18n';
 import { docs, installCommand, site } from '@/lib/site';
-import { cameraSnippet, displaySnippet, simulatedLog, simulatedSnippet } from '@/lib/snippets';
+import { cameraSnippet, displaySnippet, simulatedSnippet } from '@/lib/snippets';
+import { cn } from '@/lib/utils';
 
 interface Props {
   t: Dictionary;
@@ -17,45 +19,48 @@ const { t } = Astro.props;
 ---
 
 <section class="relative overflow-hidden">
-  <div aria-hidden="true" class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
+  <!-- A soft light from above; no pattern. -->
   <div
     aria-hidden="true"
-    class="pointer-events-none absolute top-[-12rem] left-1/2 -z-10 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-foreground/[0.04] blur-3xl"
+    class="pointer-events-none absolute top-[-14rem] left-1/2 -z-10 h-[30rem] w-[60rem] -translate-x-1/2 rounded-full bg-foreground/[0.05] blur-3xl"
   >
   </div>
 
-  <div class="mx-auto grid max-w-6xl items-center gap-14 px-4 pt-14 pb-24 sm:px-6 sm:pt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:pt-24 lg:pb-32">
-    <div class="flex flex-col items-start gap-6">
-      <Badge variant="outline" className="animate-enter gap-2 rounded-full bg-background/60 px-3 py-1 font-normal text-muted-foreground backdrop-blur">
-        <span class="animate-live size-1.5 rounded-full bg-foreground"></span>
-        {t.hero.badge}
-      </Badge>
+  <div class="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:px-6 sm:pt-20 lg:pt-24">
+    <a
+      href={site.metaToolkit}
+      target="_blank"
+      rel="noopener"
+      class="animate-enter group inline-flex items-center gap-2 rounded-full border bg-background/70 py-1 pr-3 pl-1 text-xs text-muted-foreground backdrop-blur transition-colors hover:border-foreground/25 hover:text-foreground"
+    >
+      <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-2 py-0.5 font-medium whitespace-nowrap text-background">
+        <span class="animate-live size-1.5 rounded-full bg-highlight"></span>
+        DAT 1.1
+      </span>
+      {t.hero.badge}
+      <ArrowRightIcon className="size-3 transition-transform group-hover:translate-x-0.5" />
+    </a>
 
-      <h1 class="animate-enter text-[2.6rem] leading-[1.05] font-semibold tracking-tighter text-balance sm:text-6xl lg:text-[4.1rem]" style="--enter-delay: 80ms">
-        <span class="block">{t.hero.titleLine1}</span>
-        <span class="block text-muted-foreground">{t.hero.titleLine2}</span>
-      </h1>
+    <h1 class="mt-7 text-[clamp(2.75rem,9.4vw,7.25rem)] leading-[0.94] font-bold tracking-[-0.055em] text-balance">
+      <span class="rise"><span style="--enter-delay: 60ms">{t.hero.titleLine1}</span></span>
+      <span class="rise"><span style="--enter-delay: 180ms"><Marked text={t.hero.titleLine2} delay={900} immediate /></span></span>
+    </h1>
 
-      <p class="animate-enter max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg" style="--enter-delay: 160ms">
+    <div class="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+      <p class="animate-enter max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground sm:text-xl" style="--enter-delay: 320ms">
         {t.hero.subtitle}
       </p>
-
-      <div class="animate-enter flex flex-wrap items-center gap-3" style="--enter-delay: 240ms">
-        <a href={docs('/get-started/quickstart/')} class={buttonVariants({ size: 'lg', className: 'group' })}>
+      <div class="animate-enter flex min-w-0 flex-col gap-3 lg:w-[27rem]" style="--enter-delay: 420ms">
+        <div class="flex flex-wrap gap-3">
+          <a href={docs('/get-started/quickstart/')} class={cn(buttonVariants({ size: 'lg', className: 'group h-12 flex-1 px-6 text-base' }))}>
             {t.hero.primaryCta}
             <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
           </a>
-        <a href={site.github} target="_blank" rel="noopener" class={buttonVariants({ variant: 'outline', size: 'lg' })}>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
-              <path
-                d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"
-              ></path>
-            </svg>
+          <a href={site.github} target="_blank" rel="noopener" class={cn(buttonVariants({ variant: 'outline', size: 'lg', className: 'h-12 flex-1 px-6 text-base' }))}>
+            <GitHubIcon />
             {t.hero.secondaryCta}
           </a>
-      </div>
-
-      <div class="animate-enter w-full" style="--enter-delay: 320ms">
+        </div>
         <InstallCommand
           client:visible
           command={installCommand}
@@ -66,16 +71,17 @@ const { t } = Astro.props;
       </div>
     </div>
 
-    <div class="animate-enter lg:pl-6" style="--enter-delay: 200ms">
+    <div class="animate-enter mt-16 sm:mt-20" style="--enter-delay: 520ms">
       <HeroShowcase
         client:load
         labels={t.hero.showcase}
+        notes={t.hero.notes}
+        status={t.hero.status}
         files={{ display: 'Counter.tsx', camera: 'GlassesPreview.tsx', simulated: 'dev-setup.ts' }}
-        log={simulatedLog}
       >
-        <CodeBlockBare slot="display" code={displaySnippet} lang="tsx" />
-        <CodeBlockBare slot="camera" code={cameraSnippet} lang="tsx" />
-        <CodeBlockBare slot="simulated" code={simulatedSnippet} lang="ts" />
+        <CodeBare slot="display" code={displaySnippet} lang="tsx" />
+        <CodeBare slot="camera" code={cameraSnippet} lang="tsx" />
+        <CodeBare slot="simulated" code={simulatedSnippet} lang="ts" />
       </HeroShowcase>
     </div>
   </div>

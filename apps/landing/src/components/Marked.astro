@@ -1,0 +1,28 @@
+---
+/* Renders a dictionary string: ==marked== words get the highlighter,
+   `code` becomes inline code. */
+import { segments } from '@/lib/marked';
+
+interface Props {
+  text: string;
+  /** Delay before the highlighter sweeps in, in ms. */
+  delay?: number;
+  /** Sweep in on page load (above the fold) rather than on scroll. */
+  immediate?: boolean;
+}
+const { text, delay = 250, immediate = false } = Astro.props;
+---
+
+{
+  segments(text).map((s) =>
+    s.kind === 'mark' ? (
+      <span class:list={['mark', immediate && 'mark-now']} data-draw={!immediate} style={`--mark-delay: ${delay}ms`}>
+        {s.text}
+      </span>
+    ) : s.kind === 'code' ? (
+      <code class="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground">{s.text}</code>
+    ) : (
+      s.text
+    ),
+  )
+}

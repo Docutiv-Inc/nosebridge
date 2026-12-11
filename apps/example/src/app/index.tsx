@@ -127,7 +127,9 @@ function DeviceCard({ device }: { device: Device }) {
   const colors = useColors();
   const link = linkStateBadge(device.linkState);
   return (
-    <View style={[styles.deviceCard, { backgroundColor: colors.card }]}>
+    <View
+      style={[styles.deviceCard, { backgroundColor: colors.card, borderColor: colors.separator }]}
+    >
       <View style={styles.deviceHeader}>
         <View style={[styles.deviceIcon, { backgroundColor: colors.accentSoft }]}>
           <Icon name="glasses" size={30} color={colors.accent} />
@@ -324,7 +326,12 @@ function MetaAISection() {
 }
 
 const styles = StyleSheet.create({
-  deviceCard: { borderRadius: radius.large, padding: spacing.l, gap: spacing.l },
+  deviceCard: {
+    borderRadius: radius.large,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: spacing.l,
+    gap: spacing.l,
+  },
   deviceHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.m },
   deviceIcon: {
     width: 56,

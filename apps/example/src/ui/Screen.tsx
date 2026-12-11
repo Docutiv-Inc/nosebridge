@@ -42,6 +42,7 @@ export function Screen({
 const styles = StyleSheet.create({
   content: { padding: spacing.l, paddingBottom: spacing.xxl * 2, gap: spacing.xl },
   header: { gap: spacing.xs, paddingTop: spacing.s },
-  title: { fontSize: 34, fontWeight: '700', letterSpacing: 0.3 },
+  // The sites' headings: medium weight, tight tracking.
+  title: { fontSize: 34, fontWeight: '600', letterSpacing: -0.8 },
   subtitle: { fontSize: 15, lineHeight: 20 },
 });

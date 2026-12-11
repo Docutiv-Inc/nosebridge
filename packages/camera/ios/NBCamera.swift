@@ -18,7 +18,7 @@ public final class NBCamera: SharedObject, @unchecked Sendable {
     if let photo = _photo {
       return photo
     }
-    let photo = NBCameraPhoto(photo: camera.photo)
+    let photo = NBCameraPhoto(camera: camera)
     _photo = photo
     return photo
   }

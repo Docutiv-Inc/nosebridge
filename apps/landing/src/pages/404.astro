@@ -1,11 +1,13 @@
 ---
 import DisclaimerBar from '@/components/DisclaimerBar.astro';
+import Divider from '@/components/Divider.astro';
 import Footer from '@/components/Footer.astro';
 import Header from '@/components/Header.astro';
 import { buttonVariants } from '@/components/ui/button';
 import { defaultLocale, getDictionary } from '@/i18n';
 import Layout from '@/layouts/Layout.astro';
 import { docs } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 const locale = defaultLocale;
 const t = getDictionary(locale);
@@ -15,16 +17,16 @@ const t = getDictionary(locale);
   <DisclaimerBar t={t} />
   <Header t={t} locale={locale} />
   <main class="relative overflow-hidden">
-    <div aria-hidden="true" class="bg-grid pointer-events-none absolute inset-0 -z-10"></div>
     <div class="mx-auto flex max-w-xl flex-col items-center gap-5 px-4 py-32 text-center">
-      <span class="animate-enter font-mono text-sm text-muted-foreground">404</span>
-      <h1 class="animate-enter text-4xl font-semibold tracking-tight" style="--enter-delay: 60ms">{t.notFound.title}</h1>
+      <span class="animate-enter text-outline text-[9rem] leading-none font-black tracking-[-0.06em]">404</span>
+      <h1 class="animate-enter text-4xl font-bold tracking-[-0.04em] sm:text-5xl" style="--enter-delay: 60ms">{t.notFound.title}</h1>
       <p class="animate-enter text-muted-foreground" style="--enter-delay: 120ms">{t.notFound.body}</p>
       <div class="animate-enter mt-2 flex gap-3" style="--enter-delay: 180ms">
-        <a href="/" class={buttonVariants()}>{t.notFound.home}</a>
-        <a href={docs('/')} class={buttonVariants({ variant: 'outline' })}>{t.notFound.docs}</a>
+        <a href="/" class={cn(buttonVariants())}>{t.notFound.home}</a>
+        <a href={docs('/')} class={cn(buttonVariants({ variant: 'outline' }))}>{t.notFound.docs}</a>
       </div>
     </div>
+    <Divider index={0} label="404" />
   </main>
   <Footer t={t} locale={locale} />
 </Layout>

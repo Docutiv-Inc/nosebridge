@@ -91,10 +91,10 @@ public final class NosebridgeCameraModule: Module {
         ref.state
       }
       Function("start") { (ref: NBCameraPhoto) in
-        ref.photo.start()
+        ref.start()
       }
       Function("stop") { (ref: NBCameraPhoto) in
-        ref.photo.stop()
+        ref.stop()
       }
       AsyncFunction("capture") { (ref: NBCameraPhoto, options: [String: Any]?, promise: Promise) in
         do {

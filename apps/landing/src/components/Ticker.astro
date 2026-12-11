@@ -1,0 +1,26 @@
+---
+/* A bold, slightly tilted band that scrolls what Nosebridge runs on. It
+   pauses on hover and stands still with reduced motion. */
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+// The separators are small blocks, alternating the two accents with white.
+const inks = ['bg-highlight', 'bg-coral', 'bg-white'];
+const run = [...items, ...items];
+---
+
+<div class="overflow-hidden py-10" aria-label={items.join(', ')} role="region">
+  <div class="ticker -mx-4 -rotate-[1.6deg] bg-[#303030] py-4 text-white shadow-[0_20px_50px_-25px] shadow-black/50 ring-1 ring-white/5 sm:py-5">
+    <div class="ticker-track flex w-max items-center" aria-hidden="true">
+      {
+        run.map((item, i) => (
+          <span class="flex items-center">
+            <span class="px-6 text-xl font-bold tracking-tight whitespace-nowrap uppercase sm:px-8 sm:text-3xl">{item}</span>
+            <span class={`size-3 sm:size-4 ${inks[i % inks.length]}`} />
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</div>

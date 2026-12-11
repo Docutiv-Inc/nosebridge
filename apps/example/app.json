@@ -12,12 +12,17 @@
       "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "Simulated glasses can stream your phone's camera while you develop without hardware."
+      },
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
       }
     },
     "android": {
       "package": "dev.nosebridge.example",
       "adaptiveIcon": {
-        "backgroundImage": "./assets/android-icon-background.png",
+        "backgroundColor": "#303030",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -30,11 +35,20 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 120,
-          "backgroundColor": "#12142E"
+          "imageWidth": 96,
+          "backgroundColor": "#FAFAFA",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#0A0A0A"
+          }
         }
       ],
-      ["@nosebridge/core", { "analyticsOptOut": true }],
+      [
+        "@nosebridge/core",
+        {
+          "analyticsOptOut": true
+        }
+      ],
       "@nosebridge/camera"
     ],
     "experiments": {

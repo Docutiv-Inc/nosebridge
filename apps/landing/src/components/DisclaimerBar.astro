@@ -8,16 +8,22 @@ interface Props {
 const { t } = Astro.props;
 ---
 
-<div class="border-b bg-muted/60 text-muted-foreground">
-  <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-2 text-center text-xs">
-    <span>{t.disclaimer.text}</span>
+<!-- Near-black in both themes (a step lighter in dark mode so it stands off the page). -->
+<div class="border-b border-white/10 bg-neutral-950 text-white dark:bg-neutral-900">
+  <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2.5 text-center text-xs">
+    <span class="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.18em] text-highlight uppercase">
+      <span class="size-2 bg-highlight" aria-hidden="true"></span>
+      {t.disclaimer.tag}
+    </span>
+    <span class="text-white/80">{t.disclaimer.text}</span>
     <a
       href={site.metaTerms}
       target="_blank"
       rel="noopener"
-      class="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+      class="group inline-flex items-center gap-1 font-medium text-white underline decoration-highlight/60 decoration-2 underline-offset-4 transition-colors hover:decoration-highlight"
     >
       {t.disclaimer.link}
+      <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
     </a>
   </p>
 </div>

@@ -1,0 +1,26 @@
+---
+/* A banner of big numbers in a row of cells, between the features grid's
+   bottom hairline and the next divider. */
+import type { Dictionary } from '@/i18n';
+
+interface Props {
+  t: Dictionary;
+}
+const { t } = Astro.props;
+---
+
+<section class="relative">
+  <dl class="mx-auto grid max-w-6xl grid-cols-2 gap-px border-line bg-line md:border-x lg:grid-cols-4">
+    {
+      t.stats.map((stat, i) => (
+        <div class="group flex flex-col bg-background px-4 py-10 transition-colors duration-500 hover:bg-muted/40 sm:px-6 sm:py-14" data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+          <dt class="order-2 mt-4 max-w-[14rem] text-sm leading-snug text-muted-foreground">{stat.label}</dt>
+          <dd class="order-1 flex items-start gap-2 text-7xl leading-[0.85] font-bold tracking-[-0.06em] tabular-nums sm:text-8xl">
+            <span data-count={stat.value}>{stat.value}</span>
+            <span class:list={['mt-1 size-3 shrink-0 transition-transform duration-500 group-hover:rotate-45', i === 3 ? 'bg-highlight' : 'bg-foreground']} aria-hidden="true" />
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

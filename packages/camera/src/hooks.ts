@@ -62,33 +62,42 @@ export function useCamera(
   // Compared by value, so an inline `audio={{ sampleRate: 48000 }}` doesn't reattach the camera.
   const audioKey = JSON.stringify(audio ?? null);
   const sessionState = useDeviceSessionState(session);
-  const [camera, setCamera] = useState<Camera | null>(null);
+  const [attached, setAttached] = useState<{
+    camera: Camera;
+    session: DeviceSession;
+    key: string;
+  } | null>(null);
   const [error, setError] = useState<NosebridgeErrorEvent | null>(null);
-  const streamState = useStreamState(camera?.stream);
   const config = useRef<StreamConfiguration>({});
   config.current = { codec, resolution, frameRate, audio };
   const ready =
     enabled && session != null && (sessionState === 'started' || sessionState === 'paused');
+  // What the camera was attached with. When it changes, the attached camera is about to be
+  // released, so it's no longer returned: effects that use it would get a released object.
+  const key = JSON.stringify([ready, autoStart, codec, resolution, frameRate, audioKey]);
+  const camera =
+    attached && attached.key === key && attached.session === session ? attached.camera : null;
+  const streamState = useStreamState(camera?.stream);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: configuration is read once per attach
   useEffect(() => {
     if (!ready || !session) return;
-    let attached: Camera;
+    let next: Camera;
     try {
-      attached = addCamera(session, config.current);
+      next = addCamera(session, config.current);
     } catch (e) {
       setError(toErrorEvent(e));
       return;
     }
-    const errorSub = attached.stream.addListener('onError', setError);
+    const errorSub = next.stream.addListener('onError', setError);
     setError(null);
-    setCamera(attached);
-    if (autoStart) attached.stream.start();
+    setAttached({ camera: next, session, key });
+    if (autoStart) next.stream.start();
     return () => {
       errorSub.remove();
-      attached.stop();
-      attached.release();
-      setCamera(null);
+      next.stop();
+      next.release();
+      setAttached(null);
     };
   }, [ready, session, autoStart, codec, resolution, frameRate, audioKey]);
 

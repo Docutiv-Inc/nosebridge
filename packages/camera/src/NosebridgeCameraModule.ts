@@ -73,12 +73,20 @@ export type CameraPhotoEvents = {
  * High-quality stills taken by the glasses and sent over as files, up to the sensor's full
  * 4032×3024, without streaming video. `start()` it, wait for `started`, then `capture()`.
  *
+ * The glasses can't take a photo while they stream video: keep the stream stopped
+ * (`useCamera(session, { autoStart: false })`). On iOS, `start()` runs the stream briefly when
+ * the camera is off, because only the stream powers the sensor up, and stops it again once the
+ * state is `started`.
+ *
  * @experimental Meta marks it "dev and beta only": it works in development and beta builds but
  * not in apps released to the public.
  */
 export declare class CameraPhoto extends SharedObject<CameraPhotoEvents> {
   readonly state: PhotoState;
-  /** Gets the glasses ready to take photos. Watch `onStateChange` for `started`. */
+  /**
+   * Gets the glasses ready to take photos. Watch `onStateChange` for `started`. On iOS this
+   * briefly runs the video stream if the camera is off, to power up the sensor.
+   */
   start(): void;
   stop(): void;
   /**

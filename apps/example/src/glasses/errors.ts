@@ -103,7 +103,8 @@ export function describeError(error: NosebridgeErrorEvent): FriendlyError {
     case 'PHOTO_CAPTURE_FAILED':
       return {
         title: 'The photo didn’t work',
-        message: 'The glasses couldn’t take it. Try again.',
+        // The message carries the glasses' reason, when they give one.
+        message: `The glasses couldn’t take it. Try again. (${error.message})`,
       };
     case 'NOT_READY':
       return { title: 'Camera isn’t ready yet', message: 'Try again in a moment.' };

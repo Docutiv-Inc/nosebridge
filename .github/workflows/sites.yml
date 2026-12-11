@@ -1,0 +1,114 @@
+name: Sites
+
+# Builds the landing page (apps/landing → nosebridge.dev) and the docs (apps/web →
+# docs.nosebridge.dev) and uploads them to Azure Static Web Apps. Azure doesn't build anything:
+# we upload the finished dist/ folders.
+#
+# - Push to main: deploys both sites to production.
+# - Pull request: deploys a preview of each (Azure comments the URLs on the PR) and removes it
+#   when the PR closes. Pull requests from forks get no preview: GitHub gives them no Azure login.
+# - Daily: rebuilds the landing page so its GitHub star count (fetched at build time) stays fresh.
+#
+# Skipped until the AZURE_* repository variables are set; see infra/README.md.
+
+on:
+  push:
+    branches: [main]
+    paths: &site-paths
+      - apps/landing/**
+      - apps/web/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/sites.yml
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths: *site-paths
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # sign in to Azure with OIDC
+  pull-requests: write # Azure's action comments the preview URL
+
+# A newer commit on a PR replaces its running preview build. Production runs queue instead, so a
+# deploy is never cut off halfway; the daily run (landing only) gets its own queue so it can't
+# displace a pending push deploy of both sites.
+concurrency:
+  group: sites-${{ github.event_name == 'schedule' && 'schedule' || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deploy:
+    name: ${{ matrix.site }}
+    if: >-
+      vars.AZURE_CLIENT_ID != '' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(github.event_name == 'schedule' && '["landing"]' || '["landing","docs"]') }}
+    env:
+      PACKAGE: ${{ matrix.site == 'landing' && '@nosebridge/landing' || '@nosebridge/web' }}
+      DIST: ${{ matrix.site == 'landing' && 'apps/landing/dist' || 'apps/web/dist' }}
+      # Must match landingName / docsName in infra/main.bicepparam.
+      SWA_NAME: ${{ matrix.site == 'landing' && 'nosebridge-landing' || 'nosebridge-docs' }}
+      CLOSING: ${{ github.event.action == 'closed' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.CLOSING != 'true'
+      - uses: pnpm/action-setup@v4
+        if: env.CLOSING != 'true'
+      - uses: actions/setup-node@v4
+        if: env.CLOSING != 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: env.CLOSING != 'true'
+      - name: Build
+        if: env.CLOSING != 'true'
+        run: pnpm turbo run build --filter="$PACKAGE"
+        env:
+          # The landing page reads the repo's star count at build time; a token avoids rate limits.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASTRO_TELEMETRY_DISABLED: "1"
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Each Static Web App has a deploy token. Rather than store it as a GitHub secret, fetch it
+      # for this run with the OIDC login above.
+      - name: Get the deploy token
+        id: token
+        run: |
+          token="$(az staticwebapp secrets list --name "$SWA_NAME" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --query properties.apiKey -o tsv)"
+          echo "::add-mask::$token"
+          echo "value=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Upload
+        if: env.CLOSING != 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: ${{ env.DIST }}
+          output_location: ""
+          skip_app_build: true
+          skip_api_build: true
+
+      - name: Remove the PR preview
+        if: env.CLOSING == 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
+          action: close

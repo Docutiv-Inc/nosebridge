@@ -62,15 +62,6 @@ const { stream } = useCamera(session, { resolution: 'medium', frameRate: 24 });
 
 return <WearablesCameraView stream={stream} style={{ flex: 1 }} />;`;
 
-/** The simulated-glasses log in the hero, one line per call above. */
-export const simulatedLog = [
-  { call: "pairGlasses('metaRayBanDisplay')", result: 'paired' },
-  { call: 'powerOn()', result: 'on' },
-  { call: 'unfold()', result: 'unfolded' },
-  { call: 'don()', result: 'worn' },
-  { call: 'setBatteryLevel(82)', result: '82%' },
-];
-
 export const packages = [
   { key: 'core', name: '@nosebridge/core', docs: '/reference/core/', experimental: false },
   { key: 'camera', name: '@nosebridge/camera', docs: '/reference/camera/', experimental: false },

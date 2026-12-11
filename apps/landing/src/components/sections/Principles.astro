@@ -9,17 +9,19 @@ const { t } = Astro.props;
 const p = t.principles;
 ---
 
-<section class="border-t py-24 sm:py-32">
+<section class="pt-16 pb-20 sm:pt-20 sm:pb-24">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <SectionHeading eyebrow={p.eyebrow} title={p.title} align="left" />
-    <!-- Numbered like the README banner: a hairline, a number, a title. -->
-    <ol class="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+    <SectionHeading title={p.title} />
+    <ol class="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
       {
         p.items.map((item, i) => (
-          <li class="flex flex-col gap-3 border-t pt-5" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
-            <span class="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="font-semibold tracking-tight">{item.title}</h3>
-            <p class="text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+          <li class="group flex flex-col" data-reveal style={`--reveal-delay: ${i * 80}ms`}>
+            <span class="text-outline text-7xl leading-none font-black tracking-[-0.06em] transition-colors duration-500 group-hover:text-foreground" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="mt-5 size-2.5 bg-foreground transition-[background-color,transform] duration-500 group-hover:rotate-45 group-hover:bg-highlight" aria-hidden="true" />
+            <h3 class="mt-5 text-lg font-bold tracking-tight">{item.title}</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-muted-foreground">{item.body}</p>
           </li>
         ))
       }
