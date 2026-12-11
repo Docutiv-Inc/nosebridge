@@ -1,6 +1,6 @@
 {
   "name": "@nosebridge/mock-device",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Simulated Meta AI glasses (MockDeviceKit) for developing and testing Nosebridge apps without hardware.",
   "main": "build/index.js",
   "types": "build/index.d.ts",

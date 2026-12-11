@@ -1,6 +1,6 @@
 {
   "name": "@nosebridge/inputs",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Buttons, swipes and Neural Band gestures from Meta AI glasses in Expo and React Native (experimental).",
   "main": "build/index.js",
   "types": "build/index.d.ts",

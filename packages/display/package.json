@@ -1,6 +1,6 @@
 {
   "name": "@nosebridge/display",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Show layouts, images and video on Meta Ray-Ban Display glasses from Expo and React Native, with JSX.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
