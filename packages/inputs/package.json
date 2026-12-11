@@ -46,6 +46,10 @@
     "url": "git+https://github.com/Docutiv-Inc/nosebridge.git",
     "directory": "packages/inputs"
   },
+  "homepage": "https://docs.nosebridge.dev/experimental/inputs/",
+  "bugs": {
+    "url": "https://github.com/Docutiv-Inc/nosebridge/issues"
+  },
   "license": "MIT",
   "publishConfig": {
     "access": "public",

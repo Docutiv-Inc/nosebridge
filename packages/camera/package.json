@@ -48,6 +48,10 @@
     "url": "git+https://github.com/Docutiv-Inc/nosebridge.git",
     "directory": "packages/camera"
   },
+  "homepage": "https://docs.nosebridge.dev/guides/camera/",
+  "bugs": {
+    "url": "https://github.com/Docutiv-Inc/nosebridge/issues"
+  },
   "license": "MIT",
   "publishConfig": {
     "access": "public",

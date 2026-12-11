@@ -48,6 +48,10 @@
     "url": "git+https://github.com/Docutiv-Inc/nosebridge.git",
     "directory": "packages/display"
   },
+  "homepage": "https://docs.nosebridge.dev/guides/display/",
+  "bugs": {
+    "url": "https://github.com/Docutiv-Inc/nosebridge/issues"
+  },
   "license": "MIT",
   "publishConfig": {
     "access": "public",
