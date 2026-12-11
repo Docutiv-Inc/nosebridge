@@ -1,6 +1,6 @@
 {
   "name": "@nosebridge/motion",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Head motion from Meta AI glasses (accelerometer, gyroscope, orientation) in Expo and React Native (experimental).",
   "main": "build/index.js",
   "types": "build/index.d.ts",

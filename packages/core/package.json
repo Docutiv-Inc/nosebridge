@@ -1,6 +1,6 @@
 {
   "name": "@nosebridge/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Expo / React Native bridge for the Meta Wearables Device Access Toolkit: registration, permissions, devices and sessions.",
   "main": "build/index.js",
   "types": "build/index.d.ts",

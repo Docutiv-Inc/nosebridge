@@ -1,6 +1,6 @@
 {
   "name": "@nosebridge/speech",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "On-device speech recognition on Meta AI glasses in Expo and React Native (experimental).",
   "main": "build/index.js",
   "types": "build/index.d.ts",

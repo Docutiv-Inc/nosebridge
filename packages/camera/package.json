@@ -1,6 +1,6 @@
 {
   "name": "@nosebridge/camera",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Camera streaming, photo capture and a native video preview for Meta AI glasses, for Expo and React Native.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
