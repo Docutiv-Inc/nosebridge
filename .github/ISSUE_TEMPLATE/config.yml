@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/Docutiv-Inc/nosebridge/discussions
+    about: Ask how to do something, or float an idea before it becomes a feature request.
+  - name: Documentation
+    url: https://docs.nosebridge.dev
+    about: Setup, guides for every package, and the error code reference.
+  - name: Security problem
+    url: https://github.com/Docutiv-Inc/nosebridge/security/advisories/new
+    about: Report it privately. Please don't open a public issue.
+  - name: Bug in Meta's toolkit itself
+    url: https://github.com/meta/meta-wearables-dat-ios/issues
+    about: Problems in the Wearables Device Access Toolkit (not the bridge) go to Meta (iOS; the Android repo is meta-wearables-dat-android).

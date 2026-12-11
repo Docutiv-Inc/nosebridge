@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an API or capability for Nosebridge.
+labels: [enhancement, needs triage]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The use case, from your app's point of view. What's hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The API or behaviour you'd like. A code sample of how you'd call it helps a lot.
+      render: tsx
+  - type: dropdown
+    id: dat
+    attributes:
+      label: Does Meta's toolkit support it?
+      description: Nosebridge can only bridge what the Wearables Device Access Toolkit exposes.
+      options:
+        - Yes, it's in the toolkit (link it below)
+        - No, it would need Meta to add it
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
+      description: Links to Meta's docs, alternatives you've considered, whether you'd like to implement it.

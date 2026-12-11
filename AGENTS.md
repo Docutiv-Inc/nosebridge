@@ -45,3 +45,7 @@ changing podspecs, `packages/core/ios/nosebridge_dat.rb` or the config plugin.
 ## Commands
 
 `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint` (Biome), `pnpm changeset`.
+
+Human-facing contributor guide: [CONTRIBUTING.md](CONTRIBUTING.md); keep it in step with this file.
+Releases: a changeset per user-visible package change; `.github/workflows/release.yml` opens the
+version pull request and publishes to npm when it merges.
