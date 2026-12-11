@@ -1,0 +1,71 @@
+name: Release
+
+# Changesets release flow:
+# - Pending changesets on main: opens or updates a "Version packages" pull request that bumps the
+#   versions and writes the changelogs.
+# - That pull request merged: publishes the new versions to npm (with provenance) and creates a
+#   GitHub release per package.
+#
+# Publishing needs the NPM_TOKEN repository secret (an npm automation or granular token with
+# publish rights on the @nosebridge scope). Without it, only the version pull request is managed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # push the version branch, tag releases
+  pull-requests: write # open the "Version packages" pull request
+  id-token: write # npm provenance
+
+jobs:
+  release:
+    name: Version or publish
+    if: github.repository == 'Docutiv-Inc/nosebridge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+
+      # Packages still at 0.0.0 have never been released. `changeset publish` publishes every
+      # version missing from npm, so without this guard it would publish 0.0.0 the moment the
+      # token exists. Publishing starts once the first "Version packages" PR has bumped them.
+      - name: Can publish?
+        id: guard
+        env:
+          HAS_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+        run: |
+          unreleased=$(jq -r 'select(.private != true and .version == "0.0.0") | .name' packages/*/package.json)
+          if [ "$HAS_TOKEN" = "true" ] && [ -z "$unreleased" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            [ "$HAS_TOKEN" = "true" ] || echo "::notice::No NPM_TOKEN secret: managing the version PR only."
+            [ -z "$unreleased" ] || echo "::notice::Not released yet (0.0.0): $(echo $unreleased | tr '\n' ' ')"
+          fi
+
+      - name: Version pull request or publish
+        uses: changesets/action@v1
+        with:
+          version: pnpm version-packages
+          publish: ${{ steps.guard.outputs.publish == 'true' && 'pnpm release' || '' }}
+          commit: "chore: version packages"
+          title: "chore: version packages"
+          createGithubReleases: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"
