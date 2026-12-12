@@ -1,7 +1,8 @@
 #!/bin/sh
 # Makes every @nosebridge/* package on npm trust the Release workflow
 # (.github/workflows/release.yml in Docutiv-Inc/nosebridge), so it can publish with npm trusted
-# publishing and no tokens. npm accepts this before a package's first publish.
+# publishing and no tokens. The packages must already exist on npm (a new package goes through
+# scripts/npm-first-publish.sh, which also trusts it); use this to set the trust again.
 # Run it once as an @nosebridge org owner logged in with `npm login`, from a terminal (npm asks
 # for a 2FA check in the browser), or pass a one-time code: `sh scripts/npm-trust.sh --otp 123456`.
 # Add a line when a package is added under packages/.
