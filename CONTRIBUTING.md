@@ -114,9 +114,19 @@ title becomes the commit on `main`.
 
 ## Releases (maintainers)
 
-Merging to `main` with pending changesets makes the Release workflow open a "Version packages"
-pull request. Merging that pull request publishes the new versions to npm with provenance and
-creates the GitHub releases.
+Merging to `main` with pending changesets makes the Release workflow
+(`.github/workflows/release.yml`) open a "Version packages" pull request. Merging that pull request
+publishes the new versions to npm with provenance and creates the GitHub releases.
+
+npm authentication is [trusted publishing](https://docs.npmjs.com/trusted-publishers) only, with
+no tokens: each `@nosebridge/*` package on npmjs.com trusts `release.yml` in this repository. npm
+accepts that before a package's first publish, so CI publishes new packages too. A new package
+gets its line in `scripts/npm-trust.sh` before its first release, and an `@nosebridge` org owner
+runs it from a terminal (npm asks for a 2FA check; packages already trusted are skipped):
+
+```sh
+sh scripts/npm-trust.sh
+```
 
 ## License
 
