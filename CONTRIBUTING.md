@@ -120,11 +120,12 @@ publishes the new versions to npm with provenance and creates the GitHub release
 
 npm authentication is [trusted publishing](https://docs.npmjs.com/trusted-publishers) only, with
 no tokens: each `@nosebridge/*` package on npmjs.com trusts `release.yml` in this repository. A
-new package needs its trusted publisher before its first release. An `@nosebridge` org owner adds
-it with:
+new package needs its trusted publisher before its first release: add its line to
+`scripts/npm-trust.sh`, and an `@nosebridge` org owner runs it from a terminal (npm asks for a
+2FA check):
 
 ```sh
-npm trust github @nosebridge/<name> --repo Docutiv-Inc/nosebridge --file release.yml --allow-publish
+sh scripts/npm-trust.sh
 ```
 
 ## License
