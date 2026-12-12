@@ -9,8 +9,8 @@ name: Release
 #
 # npm authentication is trusted publishing only, no tokens: each package on npmjs.com trusts this
 # workflow file (Docutiv-Inc/nosebridge, release.yml), and npm exchanges the job's OIDC token for
-# a short-lived publish token. npm only trusts a package that exists, so a new package is first
-# published by hand with scripts/npm-first-publish.sh, which also adds its trusted publisher.
+# a short-lived publish token. npm accepts the trust before a package's first publish; a new
+# package gets it from scripts/npm-trust.sh before its first release.
 #
 # Opening the version pull request needs "Allow GitHub Actions to create and approve pull
 # requests" in the organization's and the repository's Actions settings.

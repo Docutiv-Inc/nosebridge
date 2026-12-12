@@ -119,17 +119,14 @@ Merging to `main` with pending changesets makes the Release workflow
 publishes the new versions to npm with provenance and creates the GitHub releases.
 
 npm authentication is [trusted publishing](https://docs.npmjs.com/trusted-publishers) only, with
-no tokens: each `@nosebridge/*` package on npmjs.com trusts `release.yml` in this repository. A
-trusted publisher can only be added to a package that already exists, so a new package's first
-version is published by hand. Once it has a changeset and its version pull request is merged, an
-`@nosebridge` org owner runs this from a terminal (npm asks for a 2FA check):
+no tokens: each `@nosebridge/*` package on npmjs.com trusts `release.yml` in this repository. npm
+accepts that before a package's first publish, so CI publishes new packages too. A new package
+gets its line in `scripts/npm-trust.sh` before its first release, and an `@nosebridge` org owner
+runs it from a terminal (npm asks for a 2FA check; packages already trusted are skipped):
 
 ```sh
-sh scripts/npm-first-publish.sh
+sh scripts/npm-trust.sh
 ```
-
-It publishes every versioned package that isn't on npm yet and makes it trust `release.yml`. Add
-the package to `scripts/npm-trust.sh` too, which sets the trust again for all packages.
 
 ## License
 
