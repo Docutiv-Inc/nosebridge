@@ -1,0 +1,33 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/docutiv-inc/nosebridge",
+  "public_key": "pk_tzQefNLImgfyOzs6mbFjt",
+  "projectTitle": "Nosebridge",
+  "description": "Expo and React Native bridge for the Meta Wearables Device Access Toolkit: Ray-Ban Meta and Meta Ray-Ban Display glasses, camera streaming, photos, display UI in JSX and simulated glasses",
+  "folders": ["apps/web/src/content/docs", "packages", "apps/example/src"],
+  "excludeFolders": [
+    "apps/landing",
+    "apps/example/src/ui",
+    "infra",
+    "docs",
+    "scripts",
+    ".changeset",
+    ".github",
+    "**/node_modules",
+    "**/build",
+    "**/dist",
+    "**/ios",
+    "**/android"
+  ],
+  "excludeFiles": ["CHANGELOG.md"],
+  "rules": [
+    "Nosebridge needs an Expo development build (Expo SDK 58, New Architecture); it does not run in Expo Go",
+    "Add each @nosebridge package you use to the plugins array in app.json, and set an app scheme",
+    "Call `await Wearables.initialize()` once at startup before using any other API",
+    "Register with Meta AI via `Wearables.startRegistration()` and request permissions such as `Wearables.requestPermission('camera')` before streaming",
+    "Capability hooks and modules take the device session from `useDeviceSession` as their first argument",
+    "Use @nosebridge/mock-device to develop and test without real glasses",
+    "Keep camera frames out of JS: render with `WearablesCameraView` or process scaled copies with a frame processor worklet",
+    "The inputs, motion and speech packages and voice invocations are experimental: they only work in development and beta builds"
+  ]
+}
