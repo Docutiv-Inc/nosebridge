@@ -1,5 +1,8 @@
 # The experimental capabilities on the Labs tab, driven from <MockDevicePanel>: inputs, motion,
 # speech and "Hey Meta".
+#
+# The motion feed redraws Labs 10 times a second, which makes every step slow on CI's simulator
+# (3-4 s each), so scrolls get 60 s instead of Maestro's default 20 s.
 appId: dev.nosebridge.example
 name: Inputs, motion, speech and Hey Meta with simulated glasses
 ---
@@ -12,6 +15,7 @@ name: Inputs, motion, speech and Hey Meta with simulated glasses
 # The simulated glasses play a motion feed from the moment the app starts motion, so pick it first.
 - tapOn: "Simulator"
 - scrollUntilVisible:
+    timeout: 60000
     element:
       id: "mock-panel-motion-nod"
 - tapOn:
@@ -30,8 +34,10 @@ name: Inputs, motion, speech and Hey Meta with simulated glasses
 - tapOn:
     id: "labs-motion-switch"
 - scrollUntilVisible:
+    timeout: 60000
     element: "Tilt"
 - scrollUntilVisible:
+    timeout: 60000
     element:
       id: "labs-speech-switch"
 - tapOn:
@@ -45,21 +51,25 @@ name: Inputs, motion, speech and Hey Meta with simulated glasses
 # Act on the simulated glasses.
 - tapOn: "Simulator"
 - scrollUntilVisible:
+    timeout: 60000
     element:
       id: "mock-panel-nav-up"
 - tapOn:
     id: "mock-panel-nav-up"
 - scrollUntilVisible:
+    timeout: 60000
     element:
       id: "mock-panel-capture-hold"
 - tapOn:
     id: "mock-panel-capture-hold"
 - scrollUntilVisible:
+    timeout: 60000
     element:
       id: "mock-panel-speech-final"
 - tapOn:
     id: "mock-panel-speech-final"
 - scrollUntilVisible:
+    timeout: 60000
     element:
       id: "mock-panel-voice-launch"
 - tapOn:
@@ -85,6 +95,8 @@ name: Inputs, motion, speech and Hey Meta with simulated glasses
 - assertVisible: "Navigate up"
 - assertVisible: "Capture held"
 - scrollUntilVisible:
+    timeout: 60000
     element: "What am I looking at?"
 - scrollUntilVisible:
+    timeout: 60000
     element: ".*Answered"
