@@ -60,7 +60,8 @@ jobs:
         working-directory: apps/example/android
         # Release embeds the JS bundle and is signed with the debug key, so it installs as is.
         # arm64 only: what phones run, and it keeps the native build short.
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --stacktrace
+        # --continue: report every module that fails to compile, not just the first.
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --continue --stacktrace
 
       - name: Upload the APK
         uses: actions/upload-artifact@v4
