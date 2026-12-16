@@ -145,7 +145,8 @@ These are encoded in `packages/core/ios/nosebridge_dat.rb` and the config plugin
 
 ## Open items
 
-- Compile and run Android (CI or a local Android SDK). Verify the raw `VideoFrame` YUV layout
+- Compile and run Android. The `android` CI job builds the example app (release, arm64) and
+  uploads an APK that installs with `adb install`. Verify the raw `VideoFrame` YUV layout
   (assumed I420), the HEVC preview decoder, and the display DSL calls (`flexBox(padding…)`,
   nullable `onClick`, `image(uri, bitmap)`), which follow Meta's docs and sample.
 - Android Phase 5, once it compiles: recording (MediaMuxer with HEVC parameter sets as `csd-0`,
@@ -154,8 +155,8 @@ These are encoded in `packages/core/ios/nosebridge_dat.rb` and the config plugin
   `start()`; JS `start()` does nothing there).
 - Android Phase 6, once it compiles: the DAT package paths assumed for the new APIs
   (`com.meta.wearable.dat.inputs.addInputs`, `…motion.addMotion`, `…speech.addSpeech`,
-  `…core.voiceinvocations.startVoiceInvocationsStream`), the `mwdat-inputs`/`-motion`/`-speech`
-  artifact names, and the mock kits' types.
+  `…core.voiceinvocations.startVoiceInvocationsStream`) and the mock kits' types. (All seven
+  `com.meta.wearable:mwdat-*` 1.1.0 artifacts the modules use are on Maven Central.)
 - Phase 6 on real glasses: input sources and drag units, the motion axes (the mock feeds and
   `toEulerAngles` assume z up), speech locales, and voice invocations (needs Voice Invocation
   enabled for the app in the Wearables Developer Center).
