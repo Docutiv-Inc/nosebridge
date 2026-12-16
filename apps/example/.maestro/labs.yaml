@@ -2,7 +2,9 @@
 # speech and "Hey Meta".
 #
 # The motion feed redraws Labs 10 times a second, which makes every step slow on CI's simulator
-# (3-4 s each), so scrolls get 60 s instead of Maestro's default 20 s.
+# (3-4 s each), so scrolls get 60 s instead of Maestro's default 20 s. They also bring each
+# element to the middle of the screen: near the bottom, the floating tab bar covers it, and a tap
+# lands on a tab instead.
 appId: dev.nosebridge.example
 name: Inputs, motion, speech and Hey Meta with simulated glasses
 ---
@@ -16,6 +18,7 @@ name: Inputs, motion, speech and Hey Meta with simulated glasses
 - tapOn: "Simulator"
 - scrollUntilVisible:
     timeout: 60000
+    centerElement: true
     element:
       id: "mock-panel-motion-nod"
 - tapOn:
@@ -35,9 +38,11 @@ name: Inputs, motion, speech and Hey Meta with simulated glasses
     id: "labs-motion-switch"
 - scrollUntilVisible:
     timeout: 60000
+    centerElement: true
     element: "Tilt"
 - scrollUntilVisible:
     timeout: 60000
+    centerElement: true
     element:
       id: "labs-speech-switch"
 - tapOn:
@@ -52,24 +57,28 @@ name: Inputs, motion, speech and Hey Meta with simulated glasses
 - tapOn: "Simulator"
 - scrollUntilVisible:
     timeout: 60000
+    centerElement: true
     element:
       id: "mock-panel-nav-up"
 - tapOn:
     id: "mock-panel-nav-up"
 - scrollUntilVisible:
     timeout: 60000
+    centerElement: true
     element:
       id: "mock-panel-capture-hold"
 - tapOn:
     id: "mock-panel-capture-hold"
 - scrollUntilVisible:
     timeout: 60000
+    centerElement: true
     element:
       id: "mock-panel-speech-final"
 - tapOn:
     id: "mock-panel-speech-final"
 - scrollUntilVisible:
     timeout: 60000
+    centerElement: true
     element:
       id: "mock-panel-voice-launch"
 - tapOn:
@@ -96,7 +105,9 @@ name: Inputs, motion, speech and Hey Meta with simulated glasses
 - assertVisible: "Capture held"
 - scrollUntilVisible:
     timeout: 60000
+    centerElement: true
     element: "What am I looking at?"
 - scrollUntilVisible:
     timeout: 60000
+    centerElement: true
     element: ".*Answered"
