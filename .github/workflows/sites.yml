@@ -4,7 +4,7 @@ name: Sites
 # docs.nosebridge.dev) and uploads them to Azure Static Web Apps. Azure doesn't build anything:
 # we upload the finished dist/ folders.
 #
-# - Push to main: deploys both sites to production.
+# - Push to main: deploys both sites to production, then submits their pages to IndexNow.
 # - Pull request: deploys a preview of each (Azure comments the URLs on the PR) and removes it
 #   when the PR closes. Pull requests from forks get no preview: GitHub gives them no Azure login.
 # - Daily: rebuilds the landing page so its GitHub star count (fetched at build time) stays fresh.
@@ -57,6 +57,10 @@ jobs:
       DIST: ${{ matrix.site == 'landing' && 'apps/landing/dist' || 'apps/web/dist' }}
       # Must match landingName / docsName in infra/main.bicepparam.
       SWA_NAME: ${{ matrix.site == 'landing' && 'nosebridge-landing' || 'nosebridge-docs' }}
+      SITE_HOST: ${{ matrix.site == 'landing' && 'nosebridge.dev' || 'docs.nosebridge.dev' }}
+      # IndexNow key; each site serves it at /<key>.txt from its public/ folder. It is public by
+      # design: it only proves that the submitter controls the site.
+      INDEXNOW_KEY: 91f14256360e0c3e4d7d0d6a294c7456
       CLOSING: ${{ github.event.action == 'closed' }}
     steps:
       - uses: actions/checkout@v4
@@ -105,6 +109,33 @@ jobs:
           output_location: ""
           skip_app_build: true
           skip_api_build: true
+
+      # Tell IndexNow search engines (Bing, Yandex, Seznam, Naver, ...) about every page in the
+      # sitemap, so they recrawl after a deploy. Production only: a push or a manual run on main,
+      # not the daily landing rebuild. A failure here leaves the deploy green, with a warning.
+      - name: Submit to IndexNow
+        if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && env.CLOSING != 'true'
+        continue-on-error: true
+        run: |
+          key_url="https://$SITE_HOST/$INDEXNOW_KEY.txt"
+          # IndexNow fetches the key file to check it; wait until the new deploy serves it.
+          for _ in 1 2 3 4 5 6; do
+            [ "$(curl -fsS "$key_url" || true)" = "$INDEXNOW_KEY" ] && break
+            sleep 10
+          done
+          grep -oh '<loc>[^<]*</loc>' "$DIST"/sitemap-[0-9]*.xml | sed -e 's|<loc>||' -e 's|</loc>||' |
+            jq -R . | jq -s --arg host "$SITE_HOST" --arg key "$INDEXNOW_KEY" --arg loc "$key_url" \
+              '{host: $host, key: $key, keyLocation: $loc, urlList: .}' > "$RUNNER_TEMP/indexnow.json"
+          status="$(curl -sS -o "$RUNNER_TEMP/indexnow.txt" -w '%{http_code}' \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            --data @"$RUNNER_TEMP/indexnow.json" https://api.indexnow.org/indexnow)"
+          echo "IndexNow answered $status for $(jq '.urlList | length' "$RUNNER_TEMP/indexnow.json") URLs"
+          cat "$RUNNER_TEMP/indexnow.txt"
+          # 200: accepted; 202: accepted, key check pending. 403 means the key file didn't match.
+          if [ "$status" != 200 ] && [ "$status" != 202 ]; then
+            echo "::warning title=IndexNow::$SITE_HOST submission answered HTTP $status"
+            exit 1
+          fi
 
       - name: Remove the PR preview
         if: env.CLOSING == 'true'

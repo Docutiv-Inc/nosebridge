@@ -98,5 +98,9 @@ default) so `www` redirects to it.
 - **Docs headers**: Nimbus writes its agent-discovery headers to `dist/_headers`, a format Azure
   ignores. `apps/web/public/staticwebapp.config.json` repeats them (homepage `Link`, CORS on
   `/.well-known/*`, Markdown and text content types); keep the two in step when upgrading Nimbus.
+- **IndexNow**: after each production deploy from `main`, `sites.yml` submits every URL in the
+  site's sitemap to IndexNow (Bing, Yandex and others share submissions). The key lives in
+  `INDEXNOW_KEY` in the workflow and in `apps/{landing,web}/public/<key>.txt`; to rotate it,
+  change all three together.
 - **Narrower role**: Contributor on the group is the simple choice. A custom role with
   `Microsoft.Web/staticSites/*` and `Microsoft.Resources/deployments/*` would do too.
