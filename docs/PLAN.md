@@ -17,15 +17,15 @@ Targets DAT **1.1.0** (released 2026-11-20) and **Expo SDK 58** (React Native 0.
 
 ## Packages
 
-| Package                             | DAT module                         | Status                                                        |
-| ----------------------------------- | ---------------------------------- | ------------------------------------------------------------- |
-| `@nosebridge/core`                  | MWDATCore / mwdat-core             | iOS verified on simulator · Android compiles, not run yet     |
-| `@nosebridge/camera`                | MWDATCamera / mwdat-camera         | iOS verified on simulator · Android compiles, not run yet     |
-| `@nosebridge/mock-device`           | MWDATMockDevice / mwdat-mockdevice | iOS verified on simulator · Android compiles, not run yet     |
-| `@nosebridge/display`               | MWDATDisplay / mwdat-display       | iOS verified on simulator · Android compiles, not run yet     |
-| `@nosebridge/inputs` (experimental) | MWDATInputs / mwdat-inputs         | iOS verified on simulator · Android compiles, not run yet     |
-| `@nosebridge/motion` (experimental) | MWDATMotion / mwdat-motion         | iOS verified on simulator · Android compiles, not run yet     |
-| `@nosebridge/speech` (experimental) | MWDATSpeech / mwdat-speech         | iOS verified on simulator · Android compiles, not run yet     |
+| Package                             | DAT module                         | Status                                                    |
+| ----------------------------------- | ---------------------------------- | --------------------------------------------------------- |
+| `@nosebridge/core`                  | MWDATCore / mwdat-core             | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/camera`                | MWDATCamera / mwdat-camera         | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/mock-device`           | MWDATMockDevice / mwdat-mockdevice | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/display`               | MWDATDisplay / mwdat-display       | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/inputs` (experimental) | MWDATInputs / mwdat-inputs         | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/motion` (experimental) | MWDATMotion / mwdat-motion         | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/speech` (experimental) | MWDATSpeech / mwdat-speech         | iOS verified on simulator · Android compiles, not run yet |
 
 Experimental DAT features can't ship in published apps yet, so they stay in separate 0.x packages,
 outside the Changesets `fixed` group. Voice invocations live in core, like in DAT.
