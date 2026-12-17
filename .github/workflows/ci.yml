@@ -81,6 +81,9 @@ jobs:
       EXPO_PUBLIC_E2E: "1"
       MAESTRO_CLI_NO_ANALYTICS: "1"
       MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+      # Milliseconds. Maestro's XCTest driver can take minutes to start on a cold CI simulator;
+      # past the default wait the run fails before any flow starts.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
