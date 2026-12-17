@@ -94,7 +94,7 @@ class NBCameraStream(
 
   suspend fun capturePhoto(): Map<String, Any> {
     val photo = stream.capturePhoto().unwrap()
-    val context = appContext.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available")
+    val context = appContext?.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available")
     return withContext(Dispatchers.IO) {
       when (photo) {
         is PhotoData.Bitmap -> {
@@ -122,7 +122,7 @@ class NBCameraStream(
     if (stream.state.value != com.meta.wearable.dat.camera.types.StreamState.STREAMING) {
       throw NBException("NOT_STREAMING", "Recording needs a streaming stream")
     }
-    val context = appContext.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available")
+    val context = appContext?.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available")
     val pcm = if (audio) configuration.audioCodec as? AudioCodec.PCM else null
     val next = NBRecorder(MediaFiles.create(context, "mp4"), configuration.compressVideo, pcm)
     recorder = next
@@ -170,7 +170,7 @@ class NBCameraStream(
       pendingSnapshot = null
       throw NBException("NO_FRAME", "No video frame arrived from the glasses", e)
     }
-    val context = appContext.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available")
+    val context = appContext?.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available")
     return withContext(Dispatchers.Default) {
       val bitmap = frame.toBitmap()
       val file = MediaFiles.create(context, "jpg")

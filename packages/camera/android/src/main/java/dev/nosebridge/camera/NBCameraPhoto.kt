@@ -88,7 +88,7 @@ class NBCameraPhoto(appContext: AppContext, private val photo: Photo) : SharedOb
       pending = null
       throw NBException("TIMEOUT", "No photo arrived from the glasses", e)
     }
-    val context = appContext.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available")
+    val context = appContext?.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available")
     return withContext(Dispatchers.IO) {
       val bytes = data.imageData
       // The glasses send JPEG or HEIC without saying which: HEIC files carry an `ftyp` box.

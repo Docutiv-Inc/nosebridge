@@ -15,9 +15,11 @@ name: Camera streams, measures the light and takes a photo
 - extendedWaitUntil:
     visible: "Live"
     timeout: 30000
+# The first reading waits for the frame processor's worklet runtime, which can take a while on a
+# cold CI simulator.
 - extendedWaitUntil:
     visible: "Light \\d+%"
-    timeout: 15000
+    timeout: 60000
 - tapOn: "Take photo"
 - scrollUntilVisible:
     element: "Open photo"

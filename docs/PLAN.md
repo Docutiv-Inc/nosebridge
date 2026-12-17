@@ -17,15 +17,15 @@ Targets DAT **1.1.0** (released 2026-11-20) and **Expo SDK 58** (React Native 0.
 
 ## Packages
 
-| Package                             | DAT module                         | Status                                                        |
-| ----------------------------------- | ---------------------------------- | ------------------------------------------------------------- |
-| `@nosebridge/core`                  | MWDATCore / mwdat-core             | iOS verified on simulator · Android written, not compiled yet |
-| `@nosebridge/camera`                | MWDATCamera / mwdat-camera         | iOS verified on simulator · Android written, not compiled yet |
-| `@nosebridge/mock-device`           | MWDATMockDevice / mwdat-mockdevice | iOS verified on simulator · Android written, not compiled yet |
-| `@nosebridge/display`               | MWDATDisplay / mwdat-display       | iOS verified on simulator · Android written, not compiled yet |
-| `@nosebridge/inputs` (experimental) | MWDATInputs / mwdat-inputs         | iOS verified on simulator · Android written, not compiled yet |
-| `@nosebridge/motion` (experimental) | MWDATMotion / mwdat-motion         | iOS verified on simulator · Android written, not compiled yet |
-| `@nosebridge/speech` (experimental) | MWDATSpeech / mwdat-speech         | iOS verified on simulator · Android written, not compiled yet |
+| Package                             | DAT module                         | Status                                                    |
+| ----------------------------------- | ---------------------------------- | --------------------------------------------------------- |
+| `@nosebridge/core`                  | MWDATCore / mwdat-core             | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/camera`                | MWDATCamera / mwdat-camera         | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/mock-device`           | MWDATMockDevice / mwdat-mockdevice | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/display`               | MWDATDisplay / mwdat-display       | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/inputs` (experimental) | MWDATInputs / mwdat-inputs         | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/motion` (experimental) | MWDATMotion / mwdat-motion         | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/speech` (experimental) | MWDATSpeech / mwdat-speech         | iOS verified on simulator · Android compiles, not run yet |
 
 Experimental DAT features can't ship in published apps yet, so they stay in separate 0.x packages,
 outside the Changesets `fixed` group. Voice invocations live in core, like in DAT.
@@ -45,7 +45,7 @@ outside the Changesets `fixed` group. Voice invocations live in core, like in DA
    in the phone component), `<WearablesDisplay>`, `useDisplay`, `display.render()` with diffing
    and generation-scoped tap handlers, inline/remote images, video with events, and
    `MockDisplayPreview` + `sendDisplayClick` in mock-device.
-5. **Advanced camera** ✅ (iOS) · Android written, not compiled yet.
+5. **Advanced camera** ✅ (iOS) · Android compiles, not run yet.
    - Recording: `stream.startRecording()` / `stopRecording()` write an MP4 natively. `hevc`
      streams are written as they arrive (no re-encoding), `raw` streams are encoded to H.264, audio
      to AAC. `packages/camera/native-tests/recorder` checks the writer on macOS (in CI).
@@ -58,7 +58,7 @@ outside the Changesets `fixed` group. Voice invocations live in core, like in DA
    - **MockDeviceKit can't stream audio** (DAT 1.1, iOS): with an audio codec configured, the
      simulated stream times out (`TIMEOUT`), whatever the feed. The example disables Sound with
      simulated glasses; audio is only covered by the recorder tests until real hardware.
-6. **Experimental** ✅ (iOS) · Android written, not compiled yet.
+6. **Experimental** ✅ (iOS) · Android compiles, not run yet.
    - `@nosebridge/inputs`: `addInputs` / `useInputs(session, onInput)`, events as a `type` union
      (nav, select, back, button, capture, drag). Back goes to the app while attached.
    - `@nosebridge/motion`: `addMotion` / `useMotion`, samples as JS events (5–60 Hz),
@@ -145,17 +145,16 @@ These are encoded in `packages/core/ios/nosebridge_dat.rb` and the config plugin
 
 ## Open items
 
-- Compile and run Android (CI or a local Android SDK). Verify the raw `VideoFrame` YUV layout
-  (assumed I420), the HEVC preview decoder, and the display DSL calls (`flexBox(padding…)`,
-  nullable `onClick`, `image(uri, bitmap)`), which follow Meta's docs and sample.
-- Android Phase 5, once it compiles: recording (MediaMuxer with HEVC parameter sets as `csd-0`,
-  I420 into the H.264 encoder's input image, 16-bit PCM into AAC), frame processor pixels (assumes
-  I420), and whether `camera.photo` needs anything to reach `started` (Android's `Photo` has no
+- Run Android on a phone. Every module compiles: the `android` CI job builds the example app
+  (release, arm64) and uploads an APK that installs with `adb install`. The DAT calls and package
+  paths type-check against the 1.1.0 artifacts on Maven Central; what's left is runtime behavior.
+  Verify the raw `VideoFrame` YUV layout (assumed I420), the HEVC preview decoder, and how the
+  display DSL calls (`flexBox(padding…)`, nullable `onClick`, `image(uri, bitmap)`) render.
+- Android Phase 5 at runtime: recording (MediaMuxer with HEVC parameter sets as `csd-0`, I420 into
+  the H.264 encoder's input image, 16-bit PCM into AAC), frame processor pixels (assumes I420),
+  and whether `camera.photo` needs anything to reach `started` (Android's `Photo` has no
   `start()`; JS `start()` does nothing there).
-- Android Phase 6, once it compiles: the DAT package paths assumed for the new APIs
-  (`com.meta.wearable.dat.inputs.addInputs`, `…motion.addMotion`, `…speech.addSpeech`,
-  `…core.voiceinvocations.startVoiceInvocationsStream`), the `mwdat-inputs`/`-motion`/`-speech`
-  artifact names, and the mock kits' types.
+- Android Phase 6 at runtime: inputs, motion, speech, voice invocations and their mock kits.
 - Phase 6 on real glasses: input sources and drag units, the motion axes (the mock feeds and
   `toEulerAngles` assume z up), speech locales, and voice invocations (needs Voice Invocation
   enabled for the app in the Wearables Developer Center).

@@ -7,6 +7,8 @@ name: Sites
 # - Push to main: deploys both sites to production, then submits their pages to IndexNow.
 # - Pull request: deploys a preview of each (Azure comments the URLs on the PR) and removes it
 #   when the PR closes. Pull requests from forks get no preview: GitHub gives them no Azure login.
+#   Dependabot's are only built: the Free plan has 3 preview slots per site, and its PRs, which
+#   all touch pnpm-lock.yaml, would fill them.
 # - Daily: rebuilds the landing page so its GitHub star count (fetched at build time) stays fresh.
 #
 # Skipped until the AZURE_* repository variables are set; see infra/README.md.
@@ -62,6 +64,9 @@ jobs:
       # design: it only proves that the submitter controls the site.
       INDEXNOW_KEY: 91f14256360e0c3e4d7d0d6a294c7456
       CLOSING: ${{ github.event.action == 'closed' }}
+      # Everything deploys except Dependabot PRs, which are only built. Closing one still removes
+      # a preview it already has.
+      DEPLOY: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
     steps:
       - uses: actions/checkout@v4
         if: env.CLOSING != 'true'
@@ -83,6 +88,7 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: "1"
 
       - uses: azure/login@v2
+        if: env.DEPLOY == 'true' || env.CLOSING == 'true'
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -91,6 +97,7 @@ jobs:
       # Each Static Web App has a deploy token. Rather than store it as a GitHub secret, fetch it
       # for this run with the OIDC login above.
       - name: Get the deploy token
+        if: env.DEPLOY == 'true' || env.CLOSING == 'true'
         id: token
         run: |
           token="$(az staticwebapp secrets list --name "$SWA_NAME" \
@@ -99,7 +106,7 @@ jobs:
           echo "value=$token" >> "$GITHUB_OUTPUT"
 
       - name: Upload
-        if: env.CLOSING != 'true'
+        if: env.CLOSING != 'true' && env.DEPLOY == 'true'
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}

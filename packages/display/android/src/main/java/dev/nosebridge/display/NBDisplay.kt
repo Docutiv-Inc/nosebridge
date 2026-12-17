@@ -43,7 +43,7 @@ class NBDisplay(
   }
 
   suspend fun send(root: Map<String, Any?>, generation: Int) {
-    val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+    val context = appContext?.reactContext ?: throw Exceptions.ReactContextLost()
     val content = DisplayContent.prepare(context, root) { pressId ->
       emit("onPress", mapOf("id" to pressId, "generation" to generation))
     }

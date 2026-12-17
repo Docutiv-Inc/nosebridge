@@ -108,7 +108,11 @@ func check(
       recorder.stream(stream, didReceive: AudioFrame(pcmBuffer: buffer, presentationTimeStamp: timestamp))
       audioTime += 1024 / format.sampleRate
     }
-    usleep(2000) // roughly real-time delivery
+    // Real-time delivery, one frame per frame duration. The recorder drops frames the encoder
+    // isn't ready for (as a live stream must), so feeding faster than the stream would loses
+    // frames on slow machines, such as CI runners without a hardware H.264 encoder.
+    let frameDuration = CMSampleBufferGetDuration(sample)
+    usleep(useconds_t(frameDuration.isNumeric ? frameDuration.seconds * 1_000_000 : 2000))
   }
 
   let semaphore = DispatchSemaphore(value: 0)
@@ -119,6 +123,7 @@ func check(
   }
   semaphore.wait()
 
+  let failuresBefore = failures
   func fail(_ reason: String) {
     failures += 1
     print("✗ \(name): \(reason)")
@@ -151,6 +156,7 @@ func check(
     } else if audioDuration != nil {
       fail("unexpected audio track")
     }
+    guard failures == failuresBefore else { return }
     print("✓ \(name): \(String(format: "%.2f", duration))s\(expect.hasAudio ? " with audio" : "")")
   } catch {
     fail("can't read the file: \(error)")
